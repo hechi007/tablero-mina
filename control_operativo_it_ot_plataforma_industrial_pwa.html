@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Control Operativo IT/OT · Infraestructura en Mina (PWA)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (OAuth2 para Google Drive API v3) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Modo Alto Contraste Bajo Luz Solar Directa */
+    body.sunlight-mode {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.sunlight-mode .surface-card {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.sunlight-mode .surface-sub {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    body.sunlight-mode .text-white {
+      color: #0f172a !important;
+    }
+    body.sunlight-mode .text-slate-300,
+    body.sunlight-mode .text-slate-400 {
+      color: #334155 !important;
+    }
+    body.sunlight-mode .bg-slate-950,
+    body.sunlight-mode .bg-slate-900 {
+      background-color: #ffffff !important;
+    }
+    body.sunlight-mode header {
+      background-color: #ffffff !important;
+      border-bottom-color: #94a3b8 !important;
+    }
+    body.sunlight-mode input,
+    body.sunlight-mode select,
+    body.sunlight-mode textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #94a3b8 !important;
+    }
+    body.sunlight-mode .btn-primary-contrast {
+      color: #090d16 !important;
+    }
+
+    /* Scrollbars y utilidades táctiles */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .kanban-col-drag-over {
+      background-color: rgba(245, 158, 11, 0.12) !important;
+      border-color: #f59e0b !important;
+    }
+    input[type="range"] {
+      accent-color: #f59e0b;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Barra Superior Industrial -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Identidad y Estado de Red/PWA -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Control Operativo IT/OT</h1>
+                <span id="networkStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Online
+                </span>
+                <span id="syncQueueBadge" class="hidden px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  Cola: 0
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 hidden sm:block">Monitoreo de Sistemas / Gemini · SLA, MTTR, Evidencia Fotográfica y Catálogo de Flota</p>
+            </div>
+          </div>
+
+          <!-- Toggle Modo Luz Solar Directa (visible en móvil/tablet) -->
+          <button onclick="toggleSunlightMode()" id="sunlightBtnMobile" class="lg:hidden p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 hover:bg-slate-700 cursor-pointer" title="Alternar Alto Contraste Solar">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Acciones Principales -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openNewTaskModal()" class="btn-primary-contrast inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/15 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Nuevo Pendiente</span>
+          </button>
+
+          <button onclick="openDriveModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-sm transition cursor-pointer relative">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.14 0l6.55 11.5h6.85L15.7 3.5H8.85zm5.85 12.5H8.15l-3.43 6h13.71l3.42-6h-7.15z"/>
+            </svg>
+            <span>Google Drive</span>
+            <span id="driveUnsyncedDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+
+          <button onclick="openSlaConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer" title="Configurar tiempos objetivo SLA">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="hidden sm:inline">SLA</span>
+          </button>
+
+          <button onclick="toggleSunlightMode()" id="sunlightBtnDesktop" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-medium text-sm transition cursor-pointer" title="Modo Alto Contraste bajo Sol">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Modo Sol</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Barra de Estado de Sincronización Google Drive (Monitoreo de Sistemas / Gemini) -->
+    <section class="surface-card bg-slate-900/95 border border-slate-800 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="driveBarIcon" class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-white">Ruta Drive:</span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-950 text-emerald-400 border border-slate-800">Monitoreo de Sistemas / Gemini / Evidencias</span>
+            <span id="driveSyncStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Pendiente de respaldo en Drive
+            </span>
+          </div>
+          <p id="driveSyncSubtext" class="text-[11px] text-slate-400 mt-0.5">
+            IndexedDB Offline-First activo · Último respaldo Drive: Sin sincronizar
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="syncNowToGoogleDrive()" id="btnQuickSyncDrive" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Sincronizar Drive</span>
+        </button>
+
+        <button onclick="exportPowerBIPackage()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Exportar CSVs Power BI</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Ejecutivo de KPIs de Confiabilidad (SLA / MTTR / Backlog) -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <!-- KPI 1: Backlog Activo -->
+      <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Backlog Activo</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiBacklogCount" class="text-2xl sm:text-3xl font-mono font-extrabold text-white">0</span>
+          <span id="kpiCriticalCount" class="text-xs font-mono text-rose-400 font-semibold">0 críticos</span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400" id="kpiCompletionRatio">0/8 cerrados</div>
+      </div>
+
+      <!-- KPI 2: Cumplimiento SLA -->
+      <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Cumplimiento SLA</span>
+          <span id="kpiSlaDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiSlaPercent" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400">100%</span>
+          <span id="kpiSlaBreached" class="text-xs font-mono text-slate-400">0 fuera</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden mt-2">
+          <div id="kpiSlaBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Tiempo Promedio Respuesta (TR) -->
+      <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Tiempo Respuesta</span>
+          <span class="text-[11px] font-mono text-sky-400">TR Prom.</span>
+        </div>
+        <div class="mt-2">
+          <span id="kpiAvgTr" class="text-2xl sm:text-3xl font-mono font-extrabold text-sky-400">--</span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400">Creación → Atención sitio</div>
+      </div>
+
+      <!-- KPI 4: MTTR Neto vs Bruto -->
+      <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">MTTR (Solución)</span>
+          <span class="text-[11px] font-mono text-amber-400">Neto / Bruto</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiAvgMttrNet" class="text-2xl sm:text-3xl font-mono font-extrabold text-white">--</span>
+          <span id="kpiAvgMttrGross" class="text-xs font-mono text-slate-400">Bruto: --</span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400">Excluye pausas proveedor</div>
+      </div>
+
+      <!-- KPI 5: Flota / Equipos Vinculados -->
+      <div class="col-span-2 lg:col-span-1 surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Activos / Evidencias</span>
+          <span class="text-[11px] font-mono text-purple-400">Catálogo</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-3">
+          <span id="kpiAssetsCount" class="text-2xl sm:text-3xl font-mono font-extrabold text-purple-300">0</span>
+          <span id="kpiPhotosCount" class="text-xs font-mono text-slate-400">0 fotos</span>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400">No. Económicos registrados</div>
+      </div>
+    </section>
+
+    <!-- Navegación Principal de Vistas (4 Módulos) -->
+    <nav class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="switchMainTab('list')" id="tabBtn-list" class="px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950 btn-primary-contrast inline-flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Operación (Lista)</span>
+        </button>
+
+        <button onclick="switchMainTab('kanban')" id="tabBtn-kanban" class="px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-300 hover:bg-slate-800 inline-flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+          <span>Tablero Kanban</span>
+        </button>
+
+        <button onclick="switchMainTab('assets')" id="tabBtn-assets" class="px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-300 hover:bg-slate-800 inline-flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <span>Catálogo Equipos (No. Económicos)</span>
+        </button>
+
+        <button onclick="switchMainTab('analytics')" id="tabBtn-analytics" class="px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-300 hover:bg-slate-800 inline-flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Analítica / Power BI</span>
+        </button>
+      </div>
+
+      <!-- Barra de Filtros Rápidos para Operación (Lista/Kanban) -->
+      <div id="taskFilterBar" class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+        <div class="relative flex-1 sm:w-56">
+          <input id="globalSearchInput" type="text" oninput="renderWorkspace()" placeholder="Buscar No. Económico, torre, falla..." class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <select id="filterSystem" onchange="renderWorkspace()" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none cursor-pointer">
+          <option value="ALL">Sistema: Todos</option>
+          <option value="Guardvant">Guardvant</option>
+          <option value="Hexagon">Hexagon</option>
+          <option value="Rajant">Rajant Mesh</option>
+          <option value="Avigilon">Avigilon CCTV</option>
+          <option value="Torres">Torres / Enlaces</option>
+          <option value="Starlink">Starlink</option>
+          <option value="Georadar">Georadar SSR</option>
+          <option value="Sistemas/BI">Sistemas / BI</option>
+          <option value="Otros">Otros</option>
+        </select>
+
+        <select id="filterStatus" onchange="renderWorkspace()" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none cursor-pointer">
+          <option value="ALL">Estado: Todos</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="En Atención">En Atención</option>
+          <option value="Pausado / Terceros">Pausado / Terceros</option>
+          <option value="Resuelto">Resuelto</option>
+        </select>
+
+        <select id="filterCriticality" onchange="renderWorkspace()" class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none cursor-pointer">
+          <option value="ALL">Criticidad: Todas</option>
+          <option value="Crítico">Crítico (Op. Detenida)</option>
+          <option value="Alto">Alto</option>
+          <option value="Medio">Medio</option>
+          <option value="Preventivo">Preventivo</option>
+        </select>
+      </div>
+    </nav>
+
+    <!-- Espacio de Trabajo Dinámico -->
+    <section id="workspaceContainer" class="min-h-[460px]"></section>
+
+  </main>
+
+  <!-- Toast de Notificaciones -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
+    <span id="toastDot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Listo</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Nuevo Pendiente Operativo                                    -->
+  <!-- ===================================================================== -->
+  <div id="newTaskModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          Registrar Nuevo Pendiente (Sello Cronológico Automático)
+        </h2>
+        <button onclick="closeModal('newTaskModal')" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="handleCreateNewTask(event)" class="p-6 overflow-y-auto space-y-4 flex-1">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Descripción de Falla / Actividad *</label>
+          <input id="newTitle" type="text" required placeholder="Ej. Pérdida de telemetría Guardvant / Latencia alta en nodo" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Sistema IT/OT</label>
+            <select id="newSystem" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none">
+              <option value="Guardvant">Guardvant</option>
+              <option value="Hexagon">Hexagon</option>
+              <option value="Rajant">Rajant Mesh</option>
+              <option value="Avigilon">Avigilon CCTV</option>
+              <option value="Torres">Torres / Enlaces</option>
+              <option value="Starlink">Starlink</option>
+              <option value="Georadar">Georadar SSR</option>
+              <option value="Sistemas/BI">Sistemas / BI</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Criticidad (SLA)</label>
+            <select id="newCriticality" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none">
+              <option value="Crítico">Crítico (Op. Detenida)</option>
+              <option value="Alto" selected>Alto</option>
+              <option value="Medio">Medio</option>
+              <option value="Preventivo">Preventivo</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Responsable</label>
+            <input id="newOwner" type="text" placeholder="Ej. Sistemas Campo" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Selector Múltiple de Números Económicos -->
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-400">Vincular Números Económicos / Activos</label>
+            <input id="newAssetSearch" type="text" oninput="renderNewTaskAssetSelector()" placeholder="Filtrar No. Económico..." class="px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none w-44" />
+          </div>
+          <div id="newTaskAssetsList" class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            <!-- Checkboxes dinámicos -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Diagnóstico / Reporte Inicial en Sitio</label>
+          <textarea id="newInitialNote" rows="3" placeholder="Síntoma reportado, ubicación exacta, pruebas preliminares..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-800">
+          <button type="button" onclick="closeModal('newTaskModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" class="btn-primary-contrast px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold cursor-pointer">Registrar con Sello Ahora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Detalle, Cronología SLA/MTTR, Cámara y Bitácora              -->
+  <!-- ===================================================================== -->
+  <div id="taskDetailModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="detailTaskIdBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-xs font-extrabold">TSK-01</span>
+          <span id="detailSlaLiveBadge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border">SLA En Tiempo</span>
+        </div>
+        <button onclick="closeModal('taskDetailModal')" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Cuerpo -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <input type="hidden" id="detailTaskId" />
+
+        <!-- Botonera Táctil de Transición Cronológica (Sellos Inalterables) -->
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Flujo Cronológico de Atención (Sellos de Tiempo)</span>
+            <span id="detailCurrentStateText" class="text-xs font-mono font-bold text-white">Estado: Pendiente</span>
+          </div>
+
+          <div id="workflowActionButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Se renderizan dinámicamente los botones según estado actual -->
+          </div>
+
+          <!-- Línea de Tiempo de Sellos Inalterables -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono">
+            <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-slate-400">1. Creación</div>
+              <div id="stampCreated" class="text-white font-bold mt-0.5">--</div>
+            </div>
+            <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-slate-400">2. 1ra Atención (TR)</div>
+              <div id="stampFirstResponse" class="text-sky-400 font-bold mt-0.5">Pendiente</div>
+            </div>
+            <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-slate-400">3. Tiempo Pausado</div>
+              <div id="stampPausedTotal" class="text-amber-400 font-bold mt-0.5">0 min</div>
+            </div>
+            <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-slate-400">4. Cierre / MTTR Neto</div>
+              <div id="stampResolved" class="text-emerald-400 font-bold mt-0.5">Abierto</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edición de Metadatos y Equipos Vinculados -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 space-y-3">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Título Operativo</label>
+              <input id="detailTitle" type="text" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white font-semibold focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Sistema</label>
+                <select id="detailSystem" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none">
+                  <option value="Guardvant">Guardvant</option>
+                  <option value="Hexagon">Hexagon</option>
+                  <option value="Rajant">Rajant Mesh</option>
+                  <option value="Avigilon">Avigilon CCTV</option>
+                  <option value="Torres">Torres / Enlaces</option>
+                  <option value="Starlink">Starlink</option>
+                  <option value="Georadar">Georadar SSR</option>
+                  <option value="Sistemas/BI">Sistemas / BI</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Criticidad</label>
+                <select id="detailCriticality" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none">
+                  <option value="Crítico">Crítico</option>
+                  <option value="Alto">Alto</option>
+                  <option value="Medio">Medio</option>
+                  <option value="Preventivo">Preventivo</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Responsable</label>
+                <input id="detailOwner" type="text" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Control de Avance Porcentual -->
+            <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-bold text-slate-300">Porcentaje de Avance Técnico</span>
+                <span id="detailProgressLabel" class="font-mono font-extrabold text-amber-400">0%</span>
+              </div>
+              <input id="detailProgressSlider" type="range" min="0" max="100" step="5" oninput="document.getElementById('detailProgressLabel').textContent = this.value + '%'" class="w-full h-2.5 bg-slate-800 rounded-lg cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Equipos Vinculados (No. Económicos) -->
+          <div class="lg:col-span-5 surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Equipos Vinculados</span>
+              <input id="detailAssetFilter" type="text" oninput="renderDetailAssetCheckboxes()" placeholder="Buscar No. Eco..." class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-white w-32 focus:outline-none" />
+            </div>
+            <div id="detailAssetsContainer" class="max-h-36 overflow-y-auto space-y-1 pr-1">
+              <!-- Lista de checkboxes de activos -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Captura de Evidencia Fotográfica + Nueva Nota de Bitácora -->
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Registrar Avance y Evidencia Fotográfica en Sitio</span>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="watermarkToggle" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+              <span>Estampar marca de agua (Fecha/Hora + ID + No. Eco)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-3">
+              <select id="photoStageSelect" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs font-semibold text-white focus:outline-none">
+                <option value="Antes / Falla">Etapa: Antes / Falla</option>
+                <option value="Durante / Diagnóstico" selected>Etapa: Durante / Diagnóstico</option>
+                <option value="Después / Validación">Etapa: Después / Validación</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-9 flex flex-wrap items-center gap-2">
+              <!-- Botón Cámara Directa Tablet/Teléfono -->
+              <label class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition cursor-pointer btn-primary-contrast">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Tomar Foto (Cámara)</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+              </label>
+
+              <!-- Botón Subir desde Galería -->
+              <label class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Galería / Archivo</span>
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Nota rápida + Botón agregar -->
+          <div class="flex gap-2">
+            <input id="newLogNoteInput" type="text" placeholder="Escribe hallazgo técnico, prueba de latencia, voltaje, acción realizada..." class="flex-1 px-3.5 py-2.5 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none" />
+            <button type="button" onclick="appendManualLogToTask()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer shrink-0">
+              + Registrar Nota
+            </button>
+          </div>
+
+          <!-- Galería de Evidencias Fotográficas de esta Tarea -->
+          <div id="detailPhotosGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <!-- Miniaturas dinámicas -->
+          </div>
+        </div>
+
+        <!-- Historial Cronológico Inalterable -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Historial Cronológico de Auditoría</h3>
+            <span id="detailLogsCounter" class="text-xs font-mono text-slate-400">0 eventos</span>
+          </div>
+          <div id="detailLogsTimeline" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <!-- Eventos cronológicos -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div id="deleteTaskZone">
+          <button type="button" onclick="confirmDeleteStepOne()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold cursor-pointer">
+            Eliminar Pendiente
+          </button>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeModal('taskDetailModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">Cerrar</button>
+          <button type="button" onclick="saveTaskMetadataChanges()" class="btn-primary-contrast px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Guardar Cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Lightbox Visor de Evidencia Fotográfica                      -->
+  <!-- ===================================================================== -->
+  <div id="photoLightboxModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeModal('photoLightboxModal')">
+    <div class="max-w-4xl w-full space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-white">
+        <span id="lightboxCaption" class="text-xs font-mono text-amber-300">Evidencia</span>
+        <button onclick="closeModal('photoLightboxModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold cursor-pointer">Cerrar ✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Evidencia en campo" class="w-full max-h-[80vh] object-contain rounded-2xl border border-slate-700 bg-slate-950" />
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: Carga Masiva de Equipos / Números Económicos                 -->
+  <!-- ===================================================================== -->
+  <div id="bulkAssetsModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Carga Masiva de Números Económicos</h2>
+        <button onclick="closeModal('bulkAssetsModal')" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Pega directamente desde Excel (separado por tabuladores) o CSV con el orden de columnas:<br />
+          <code class="font-mono text-amber-400">No_Economico, Sistema, Tipo_Equipo, Ubicacion_Zona, Estado_Base</code>
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold cursor-pointer">
+            <span>Cargar Archivo .CSV / .TXT</span>
+            <input type="file" accept=".csv,.txt" class="hidden" onchange="handleBulkAssetFile(event)" />
+          </label>
+          <button type="button" onclick="fillSampleBulkAssets()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">
+            Insertar Ejemplo
+          </button>
+        </div>
+
+        <textarea id="bulkAssetsTextarea" rows="8" placeholder="CAM-712, Guardvant, Camión Acarreo 793F, Tajo Norte, Operativo&#10;RBT-608, Rajant, Robot Prismas Trimble, Banco 1420, Operativo" class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl font-mono text-xs text-white focus:outline-none"></textarea>
+      </div>
+      <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-3">
+        <button onclick="closeModal('bulkAssetsModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button onclick="processBulkAssetsImport()" class="btn-primary-contrast px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Importar / Actualizar Catálogo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: Configuración SLA por Criticidad                             -->
+  <!-- ===================================================================== -->
+  <div id="slaConfigModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-white">Parámetros SLA por Criticidad</h2>
+        <button onclick="closeModal('slaConfigModal')" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <p class="text-slate-400">Define el Tiempo Objetivo de Respuesta (minutos) y Tiempo Objetivo de Solución Neta (horas) para evaluar el cumplimiento de SLA.</p>
+        <div id="slaConfigFormContainer" class="space-y-3"></div>
+      </div>
+      <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal('slaConfigModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button onclick="saveSlaConfig()" class="btn-primary-contrast px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Guardar SLA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: Sincronización Google Drive API v3 (Monitoreo de Sistemas / Gemini) -->
+  <!-- ===================================================================== -->
+  <div id="driveSyncModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Google Drive API v3 · Monitoreo de Sistemas / Gemini</h2>
+          <p class="text-xs text-slate-400">Sincroniza tablas relacionales CSV, JSON maestro y evidencias fotográficas</p>
+        </div>
+        <button onclick="closeModal('driveSyncModal')" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Conexión OAuth2 Google Identity Services -->
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">1. Conexión Directa Google Drive API v3</span>
+            <span id="oauthStatusPill" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">Desconectado</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Al conectar, la app busca o crea automáticamente la ruta <code class="text-emerald-400 font-mono">Monitoreo de Sistemas / Gemini / Evidencias</code> y actualiza los archivos maestros.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="oauthClientIdInput" type="text" placeholder="Pega tu Google Cloud OAuth Client ID (.apps.googleusercontent.com)" class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-xs text-white focus:outline-none" />
+            <button onclick="connectGoogleDrive()" class="btn-primary-contrast px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+              Conectar OAuth2
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="syncNowToGoogleDrive()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
+              Subir Todo a Drive Ahora
+            </button>
+            <button onclick="pullFromGoogleDrive()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">
+              Restaurar desde Drive
+            </button>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 ml-auto cursor-pointer">
+              <input id="autoSyncDriveCheckbox" type="checkbox" onchange="toggleAutoSyncDrive(this.checked)" class="accent-emerald-500 w-4 h-4" />
+              <span>Auto-sincronizar cambios</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Modo Híbrido Manual (Sin OAuth / Offline / File://) -->
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 block">2. Modo Híbrido Manual (CSVs Power BI y Respaldo JSON)</span>
+          <p class="text-xs text-slate-400">
+            Descarga las tablas relacionales (<code class="text-slate-200 font-mono">pendientes_maestro.csv</code>, <code class="text-slate-200 font-mono">bitacora_seguimiento.csv</code>, <code class="text-slate-200 font-mono">catalogo_activos_it_ot.csv</code>) o restaura desde <code class="text-slate-200 font-mono">respaldo_completo_it_ot.json</code>.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportPowerBIPackage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold cursor-pointer">
+              Descargar 3 CSVs Power BI
+            </button>
+            <button onclick="downloadFullJsonBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-bold cursor-pointer">
+              Descargar Respaldo JSON
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold cursor-pointer">
+              Importar Respaldo JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFullJson(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+        <span id="driveModalLog" class="text-xs font-mono text-slate-400">Listo</span>
+        <button onclick="closeModal('driveSyncModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN GLOBAL Y INDEXEDDB OFFLINE-FIRST (MinaITOT_DB)
+    // =========================================================================
+    const DB_NAME = 'MinaITOT_DB';
+    const DB_VERSION = 1;
+    const SETTINGS_KEY = 'mina_itot_pwa_settings_v2';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+    let db = null;
+    let activeTab = 'list'; // 'list' | 'kanban' | 'assets' | 'analytics'
+    let tasks = [];
+    let assets = [];
+    let logs = [];
+    let photos = [];
+    let syncQueue = [];
+    let selectedAssetsForBatch = new Set();
+    let draggedTaskId = null;
+
+    let appSettings = {
+      clientId: '',
+      autoSync: false,
+      sunlightMode: false,
+      lastDriveSync: null,
+      hasUnsyncedChanges: true,
+      folderIds: { root: null, gemini: null, evidencias: null },
+      slaTargets: {
+        'Crítico': { responseMin: 30, resolutionHours: 4 },
+        'Alto': { responseMin: 120, resolutionHours: 24 },
+        'Medio': { responseMin: 480, resolutionHours: 72 },
+        'Preventivo': { responseMin: 1440, resolutionHours: 168 }
+      }
+    };
+
+    let googleAccessToken = null;
+    let googleTokenClient = null;
+    let autoSyncTimer = null;
+
+    // Inicializar IndexedDB con todos los object stores requeridos
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains('tasks')) database.createObjectStore('tasks', { keyPath: 'id' });
+          if (!database.objectStoreNames.contains('assets')) database.createObjectStore('assets', { keyPath: 'id' });
+          if (!database.objectStoreNames.contains('logs')) database.createObjectStore('logs', { keyPath: 'id' });
+          if (!database.objectStoreNames.contains('photos')) database.createObjectStore('photos', { keyPath: 'id' });
+          if (!database.objectStoreNames.contains('sync_queue')) database.createObjectStore('sync_queue', { keyPath: 'id', autoIncrement: true });
+          if (!database.objectStoreNames.contains('settings')) database.createObjectStore('settings', { keyPath: 'key' });
+        };
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    function idbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbPut(storeName, item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(item);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function idbClear(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // Registrar Service Worker dinámico (Blob) para capacidades PWA offline-first
+    function registerInlineServiceWorker() {
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'mina-itot-pwa-v1';
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 2. DATOS INICIALES (8 PENDIENTES REALES + CATÁLOGO DE FLOTA MINERA)
+    // =========================================================================
+    function getSeedAssets() {
+      return [
+        { id: 'CAM-701', noEconomico: 'CAM-701', system: 'Guardvant', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo' },
+        { id: 'CAM-704', noEconomico: 'CAM-704', system: 'Hexagon', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo' },
+        { id: 'EL-112', noEconomico: 'EL-112', system: 'Guardvant', tipoEquipo: 'Camioneta Supervisión', zona: 'Rampa Central', estadoBase: 'En Revisión' },
+        { id: 'RBT-PRI', noEconomico: 'RBT-PRI', system: 'Rajant', tipoEquipo: 'Robot Principal Monitoreo', zona: 'Cresta Sur', estadoBase: 'Operativo' },
+        { id: 'RBT-607', noEconomico: 'RBT-607', system: 'Avigilon', tipoEquipo: 'Robot Geotécnico 607', zona: 'Banco 607', estadoBase: 'Operativo' },
+        { id: 'TRR-01', noEconomico: 'TRR-01', system: 'Torres', tipoEquipo: 'Torre Telecomunicaciones Principal', zona: 'Cerro Vigía', estadoBase: 'Operativo' },
+        { id: 'TRR-02', noEconomico: 'TRR-02', system: 'Torres', tipoEquipo: 'Torre Repetidora Mesh', zona: 'Tajo Poniente', estadoBase: 'Operativo' },
+        { id: 'SRV-CAS', noEconomico: 'SRV-CAS', system: 'Avigilon', tipoEquipo: 'Servidor NVR Caseta', zona: 'Caseta Acceso', estadoBase: 'Pendiente Conexión' },
+        { id: 'STL-SIN', noEconomico: 'STL-SIN', system: 'Starlink', tipoEquipo: 'Antena Starlink Empresarial', zona: 'Sindicato', estadoBase: 'Pendiente Cambio' },
+        { id: 'SSR-01', noEconomico: 'SSR-01', system: 'Georadar', tipoEquipo: 'Radar Estabilidad Taludes SSR', zona: 'Pared Este', estadoBase: 'Operativo' }
+      ];
+    }
+
+    function getSeedTasksAndLogs() {
+      const baseIso = '2026-12-10T08:00:00.000Z';
+      const seedTasks = [
+        {
+          id: 'TSK-01',
+          title: 'Cambio de Starlink en el sindicato',
+          system: 'Starlink',
+          criticality: 'Alto',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Sistemas / Redes',
+          assetIds: ['STL-SIN'],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-02',
+          title: 'Conexión del servidor Avigilon de caseta',
+          system: 'Avigilon',
+          criticality: 'Crítico',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Sistemas / CCTV',
+          assetIds: ['SRV-CAS'],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-03',
+          title: 'Revisión del sistema de checadas',
+          system: 'Sistemas/BI',
+          criticality: 'Medio',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Soporte Sistemas',
+          assetIds: [],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-04',
+          title: 'Instalación de Rajant Hawk en robot principal',
+          system: 'Rajant',
+          criticality: 'Alto',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Redes OT / Campo',
+          assetIds: ['RBT-PRI'],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-05',
+          title: 'Alta de cámara del robot del 607',
+          system: 'Avigilon',
+          criticality: 'Medio',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Seguridad / CCTV',
+          assetIds: ['RBT-607'],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-06',
+          title: 'Mantenimiento preventivo a todas las torres de la mina (Validar con Gilberto Ramírez; en su defecto revisar con Omar para realizarlo con proveedor)',
+          system: 'Torres',
+          criticality: 'Preventivo',
+          status: 'Pausado / Terceros',
+          progress: 15,
+          owner: 'Gilberto Ramírez / Omar',
+          assetIds: ['TRR-01', 'TRR-02'],
+          createdAt: baseIso,
+          firstResponseAt: '2026-12-10T09:15:00.000Z',
+          pausedAt: '2026-12-10T09:30:00.000Z',
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-07',
+          title: 'Generar Power BI de análisis de cobertura',
+          system: 'Sistemas/BI',
+          criticality: 'Medio',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Análisis IT/OT',
+          assetIds: ['TRR-01', 'TRR-02'],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        },
+        {
+          id: 'TSK-08',
+          title: 'Ver falla de proyección de la sala de juntas',
+          system: 'Otros',
+          criticality: 'Medio',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Soporte Sitio',
+          assetIds: [],
+          createdAt: baseIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        }
+      ];
+
+      const seedLogs = seedTasks.map((t, idx) => ({
+        id: `LOG-SEED-${idx + 1}`,
+        taskId: t.id,
+        timestamp: baseIso,
+        eventType: 'CREACION',
+        note: t.id === 'TSK-06'
+          ? 'En validación de alcance con Gilberto Ramírez; alternativa con Omar vía proveedor externo.'
+          : 'Pendiente operativo registrado en cartera inicial.',
+        photoId: null
+      }));
+
+      return { seedTasks, seedLogs };
+    }
+
+    // =========================================================================
+    // 3. CÁLCULOS DE TIEMPOS, SLA Y MTTR
+    // =========================================================================
+    function formatLocalTimestamp(isoStr) {
+      if (!isoStr) return '--';
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('es-MX', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatDurationMinutes(totalMins) {
+      if (totalMins === null || totalMins === undefined || isNaN(totalMins)) return '--';
+      const mins = Math.max(0, Math.round(totalMins));
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h < 24) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+      const days = Math.floor(h / 24);
+      const remH = h % 24;
+      return `${days}d ${remH}h`;
+    }
+
+    function computeTaskMetrics(task) {
+      const now = new Date();
+      const created = new Date(task.createdAt);
+      const firstResp = task.firstResponseAt ? new Date(task.firstResponseAt) : null;
+      const resolved = task.resolvedAt ? new Date(task.resolvedAt) : null;
+      const endRef = resolved || now;
+
+      // Tiempo de Respuesta (minutos)
+      const responseMinutes = firstResp
+        ? Math.max(0, (firstResp - created) / 60000)
+        : Math.max(0, (now - created) / 60000);
+
+      // Tiempo Total Bruto (minutos)
+      const grossMinutes = Math.max(0, (endRef - created) / 60000);
+
+      // Tiempo Pausado Total (acumulado + pausa activa si aplica)
+      let currentPauseExtra = 0;
+      if (task.status === 'Pausado / Terceros' && task.pausedAt) {
+        currentPauseExtra = Math.max(0, (endRef - new Date(task.pausedAt)) / 60000);
+      }
+      const totalPausedMinutes = (Number(task.pausedMinutes) || 0) + currentPauseExtra;
+
+      // Tiempo Activo Neto / MTTR (minutos)
+      const netMinutes = Math.max(0, grossMinutes - totalPausedMinutes);
+
+      // Evaluación de SLA
+      const target = appSettings.slaTargets[task.criticality] || { responseMin: 120, resolutionHours: 24 };
+      const targetResMinutes = target.resolutionHours * 60;
+      const isResponseBreached = responseMinutes > target.responseMin;
+      const isResolutionBreached = netMinutes > targetResMinutes;
+      const slaCompliant = !isResponseBreached && !isResolutionBreached;
+
+      return {
+        responseMinutes,
+        grossMinutes,
+        totalPausedMinutes,
+        netMinutes,
+        slaCompliant,
+        isResponseBreached,
+        isResolutionBreached,
+        target
+      };
+    }
+
+    // =========================================================================
+    // 4. PERSISTENCIA Y SINCRONIZACIÓN GOOGLE DRIVE API V3
+    // =========================================================================
+    function loadSettingsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appSettings = {
+            ...appSettings,
+            ...parsed,
+            folderIds: { ...appSettings.folderIds, ...(parsed.folderIds || {}) },
+            slaTargets: { ...appSettings.slaTargets, ...(parsed.slaTargets || {}) }
+          };
+        }
+      } catch (e) {}
+
+      if (appSettings.sunlightMode) {
+        document.body.classList.add('sunlight-mode');
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+      } catch (e) {}
+      updateSyncUI();
+    }
+
+    async function enqueueSyncAction(type, payload = {}) {
+      appSettings.hasUnsyncedChanges = true;
+      saveSettings();
+
+      const item = {
+        type,
+        payload,
+        timestamp: new Date().toISOString()
+      };
+      await idbPut('sync_queue', item);
+      syncQueue = await idbGetAll('sync_queue');
+      updateSyncUI();
+
+      if (appSettings.autoSync && googleAccessToken && navigator.onLine) {
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => syncNowToGoogleDrive(true), 1500);
+      }
+    }
+
+    function updateSyncUI() {
+      const online = navigator.onLine;
+      const pill = document.getElementById('networkStatusPill');
+      if (online) {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online`;
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> Offline (Mina)`;
+      }
+
+      const qBadge = document.getElementById('syncQueueBadge');
+      if (syncQueue.length > 0) {
+        qBadge.classList.remove('hidden');
+        qBadge.textContent = `Cola: ${syncQueue.length}`;
+      } else {
+        qBadge.classList.add('hidden');
+      }
+
+      const statusBadge = document.getElementById('driveSyncStatusBadge');
+      const dot = document.getElementById('driveUnsyncedDot');
+      const sub = document.getElementById('driveSyncSubtext');
+      const oauthPill = document.getElementById('oauthStatusPill');
+
+      if (googleAccessToken && oauthPill) {
+        oauthPill.textContent = 'Conectado a Drive';
+        oauthPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      }
+
+      if (appSettings.hasUnsyncedChanges) {
+        statusBadge.textContent = 'Cambios locales pendientes de Drive';
+        statusBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        if (dot) dot.classList.remove('hidden');
+      } else {
+        statusBadge.textContent = 'Sincronizado al día';
+        statusBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        if (dot) dot.classList.add('hidden');
+      }
+
+      sub.textContent = `IndexedDB Offline-First activo · Último respaldo Drive: ${appSettings.lastDriveSync || 'Sin sincronizar'}`;
+    }
+
+    function connectGoogleDrive() {
+      const inputId = document.getElementById('oauthClientIdInput').value.trim() || appSettings.clientId;
+      if (!inputId) {
+        showToast('Ingresa tu Google Cloud OAuth Client ID', 'amber');
+        return;
+      }
+      if (window.location.protocol === 'file:') {
+        document.getElementById('driveModalLog').textContent = 'OAuth2 requiere http://localhost o HTTPS. Usa Modo Híbrido Manual.';
+        showToast('En file:// usa Modo Híbrido Manual', 'amber');
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Cargando Google Identity Services...', 'amber');
+        return;
+      }
+
+      appSettings.clientId = inputId;
+      saveSettings();
+
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: inputId,
+        scope: DRIVE_SCOPE,
+        callback: async (resp) => {
+          if (resp && resp.access_token) {
+            googleAccessToken = resp.access_token;
+            updateSyncUI();
+            showToast('Google Drive conectado', 'emerald');
+            await syncNowToGoogleDrive(false);
+          } else {
+            showToast('Autorización cancelada', 'rose');
+          }
+        }
+      });
+
+      googleTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    // Buscar o crear carpeta en Google Drive API v3
+    async function getOrCreateDriveFolder(folderName, parentId = null) {
+      let query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      if (parentId) query += ` and '${parentId}' in parents`;
+
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      if (!res.ok) throw new Error(`Error buscando carpeta ${folderName}`);
+      const data = await res.json();
+      if (data.files && data.files.length > 0) return data.files[0].id;
+
+      // Crear carpeta si no existe
+      const metadata = {
+        name: folderName,
+        mimeType: 'application/vnd.google-apps.folder',
+        ...(parentId ? { parents: [parentId] } : {})
+      };
+      const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(metadata)
+      });
+      if (!createRes.ok) throw new Error(`Error creando carpeta ${folderName}`);
+      const created = await createRes.json();
+      return created.id;
+    }
+
+    // Asegurar jerarquía Monitoreo de Sistemas / Gemini / Evidencias
+    async function ensureDriveFolderHierarchy() {
+      const rootId = await getOrCreateDriveFolder('Monitoreo de Sistemas', null);
+      const geminiId = await getOrCreateDriveFolder('Gemini', rootId);
+      const evidenciasId = await getOrCreateDriveFolder('Evidencias', geminiId);
+      appSettings.folderIds = { root: rootId, gemini: geminiId, evidencias: evidenciasId };
+      saveSettings();
+      return appSettings.folderIds;
+    }
+
+    // Subir o sobrescribir archivo de texto/CSV/JSON en carpeta de Drive
+    async function upsertDriveFile(fileName, contentString, mimeType, folderId) {
+      const query = `name='${fileName}' and '${folderId}' in parents and trashed=false`;
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id)`, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      const searchData = await searchRes.json();
+      const existingId = searchData.files && searchData.files.length > 0 ? searchData.files[0].id : null;
+
+      const metadata = existingId
+        ? { name: fileName, mimeType }
+        : { name: fileName, mimeType, parents: [folderId] };
+
+      const boundary = '-------mina_itot_boundary_987654321';
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: ${mimeType}; charset=UTF-8\r\n\r\n` +
+        `${contentString}\r\n` +
+        `--${boundary}--`;
+
+      const url = existingId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart&fields=id,webViewLink`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink`;
+
+      const uploadRes = await fetch(url, {
+        method: existingId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+          'Content-Type': `multipart/related; boundary="${boundary}"`
+        },
+        body
+      });
+      if (!uploadRes.ok) throw new Error(`Fallo subiendo ${fileName}`);
+      return await uploadRes.json();
+    }
+
+    // Subir fotografía binaria JPEG a carpeta Evidencias
+    async function uploadPhotoBlobToDrive(photoObj, evidenciasFolderId) {
+      if (photoObj.driveFileId) return photoObj;
+      const resDataUrl = await fetch(photoObj.dataUrl);
+      const blob = await resDataUrl.blob();
+
+      const metadata = {
+        name: `${photoObj.taskId}_${photoObj.id}.jpg`,
+        mimeType: 'image/jpeg',
+        parents: [evidenciasFolderId]
+      };
+
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', blob);
+
+      const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${googleAccessToken}` },
+        body: form
+      });
+      if (!uploadRes.ok) throw new Error('Error subiendo foto a Evidencias');
+      const uploaded = await uploadRes.json();
+
+      photoObj.driveFileId = uploaded.id;
+      photoObj.driveUrl = uploaded.webViewLink || `https://drive.google.com/file/d/${uploaded.id}/view`;
+      await idbPut('photos', photoObj);
+      return photoObj;
+    }
+
+    // Sincronización integral con Google Drive
+    async function syncNowToGoogleDrive(isSilent = false) {
+      if (!navigator.onLine) {
+        if (!isSilent) showToast('Sin conexión: cambios guardados en cola offline', 'amber');
+        return;
+      }
+      if (!googleAccessToken) {
+        if (!isSilent) {
+          openDriveModal();
+          showToast('Conecta OAuth2 o usa Modo Híbrido Manual', 'amber');
+        }
+        return;
+      }
+
+      try {
+        const logEl = document.getElementById('driveModalLog');
+        if (logEl) logEl.textContent = 'Verificando carpetas Monitoreo de Sistemas / Gemini...';
+
+        const folders = await ensureDriveFolderHierarchy();
+
+        // 1. Subir fotos pendientes a Monitoreo de Sistemas / Gemini / Evidencias
+        for (let i = 0; i < photos.length; i++) {
+          if (!photos[i].driveFileId) {
+            await uploadPhotoBlobToDrive(photos[i], folders.evidencias);
+          }
+        }
+
+        // 2. Generar y subir CSVs relacionales Power BI + JSON maestro
+        const csvTareas = generateMasterTasksCSV();
+        const csvBitacora = generateLogsCSV();
+        const csvActivos = generateAssetsCSV();
+        const jsonCompleto = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          tasks,
+          assets,
+          logs,
+          photosMeta: photos.map(({ dataUrl, ...meta }) => meta)
+        }, null, 2);
+
+        await upsertDriveFile('pendientes_maestro.csv', csvTareas, 'text/csv', folders.gemini);
+        await upsertDriveFile('bitacora_seguimiento.csv', csvBitacora, 'text/csv', folders.gemini);
+        await upsertDriveFile('catalogo_activos_it_ot.csv', csvActivos, 'text/csv', folders.gemini);
+        await upsertDriveFile('respaldo_completo_it_ot.json', jsonCompleto, 'application/json', folders.gemini);
+
+        await idbClear('sync_queue');
+        syncQueue = [];
+        appSettings.hasUnsyncedChanges = false;
+        appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
+        saveSettings();
+
+        if (logEl) logEl.textContent = `Sincronizado correctamente (${appSettings.lastDriveSync})`;
+        if (!isSilent) showToast('Sincronizado en Monitoreo de Sistemas / Gemini', 'emerald');
+      } catch (err) {
+        console.error(err);
+        if (!isSilent) showToast('Error sincronizando con Google Drive', 'rose');
+      }
+    }
+
+    async function pullFromGoogleDrive() {
+      if (!googleAccessToken) {
+        showToast('Conecta primero con Google Drive OAuth2', 'amber');
+        return;
+      }
+      try {
+        const folders = await ensureDriveFolderHierarchy();
+        const query = `name='respaldo_completo_it_ot.json' and '${folders.gemini}' in parents and trashed=false`;
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const data = await searchRes.json();
+        if (!data.files || data.files.length === 0) {
+          showToast('No existe respaldo previo en Gemini', 'amber');
+          return;
+        }
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[0].id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const parsed = await fileRes.json();
+        await applyRestoredPayload(parsed);
+        showToast('Datos restaurados desde Google Drive', 'emerald');
+        closeModal('driveSyncModal');
+      } catch (e) {
+        showToast('Error al restaurar desde Drive', 'rose');
+      }
+    }
+
+    // =========================================================================
+    // 5. EXPORTACIÓN RELACIONAL POWER BI (3 CSVs + JSON)
+    // =========================================================================
+    function csvEscape(val) {
+      if (val === null || val === undefined) return '';
+      const str = String(val);
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function generateMasterTasksCSV() {
+      const headers = [
+        'ID_Pendiente',
+        'Titulo',
+        'Sistema',
+        'Criticidad',
+        'Estado',
+        'Avance_Porcentaje',
+        'Responsable',
+        'No_Economicos_Vinculados',
+        'Fecha_Creacion_ISO',
+        'Fecha_Primera_Atencion_ISO',
+        'Fecha_Cierre_ISO',
+        'Tiempo_Respuesta_Min',
+        'Tiempo_Pausado_Min',
+        'Tiempo_Solucion_Neto_MTTR_Min',
+        'Tiempo_Solucion_Bruto_Min',
+        'SLA_Cumplido',
+        'Total_Evidencias_Foto'
+      ];
+
+      const rows = tasks.map(t => {
+        const m = computeTaskMetrics(t);
+        const taskPhotosCount = photos.filter(p => p.taskId === t.id).length;
+        return [
+          t.id,
+          csvEscape(t.title),
+          csvEscape(t.system),
+          t.criticality,
+          t.status,
+          t.progress,
+          csvEscape(t.owner),
+          csvEscape((t.assetIds || []).join('; ')),
+          t.createdAt,
+          t.firstResponseAt || '',
+          t.resolvedAt || '',
+          Math.round(m.responseMinutes),
+          Math.round(m.totalPausedMinutes),
+          Math.round(m.netMinutes),
+          Math.round(m.grossMinutes),
+          m.slaCompliant ? 'SI' : 'NO',
+          taskPhotosCount
+        ].join(',');
+      });
+
+      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    }
+
+    function generateLogsCSV() {
+      const headers = [
+        'ID_Evento',
+        'ID_Pendiente',
+        'Fecha_Hora_ISO',
+        'Tipo_Evento',
+        'Detalle_Bitacora',
+        'ID_Foto',
+        'Enlace_Drive_Evidencia'
+      ];
+
+      const rows = logs.map(l => {
+        const photo = l.photoId ? photos.find(p => p.id === l.photoId) : null;
+        return [
+          l.id,
+          l.taskId,
+          l.timestamp,
+          l.eventType,
+          csvEscape(l.note),
+          l.photoId || '',
+          photo && photo.driveUrl ? photo.driveUrl : ''
+        ].join(',');
+      });
+
+      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    }
+
+    function generateAssetsCSV() {
+      const headers = ['No_Economico', 'Sistema', 'Tipo_Equipo', 'Ubicacion_Zona', 'Estado_Base'];
+      const rows = assets.map(a => [
+        csvEscape(a.noEconomico),
+        csvEscape(a.system),
+        csvEscape(a.tipoEquipo),
+        csvEscape(a.zona),
+        csvEscape(a.estadoBase)
+      ].join(','));
+      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    }
+
+    function triggerDownloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPowerBIPackage() {
+      triggerDownloadBlob(generateMasterTasksCSV(), 'pendientes_maestro.csv', 'text/csv;charset=utf-8;');
+      setTimeout(() => triggerDownloadBlob(generateLogsCSV(), 'bitacora_seguimiento.csv', 'text/csv;charset=utf-8;'), 250);
+      setTimeout(() => triggerDownloadBlob(generateAssetsCSV(), 'catalogo_activos_it_ot.csv', 'text/csv;charset=utf-8;'), 500);
+      showToast('Descargados 3 CSVs relacionales para Power BI', 'emerald');
+    }
+
+    function downloadFullJsonBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        tasks,
+        assets,
+        logs,
+        photos
+      };
+      triggerDownloadBlob(JSON.stringify(payload, null, 2), 'respaldo_completo_it_ot.json', 'application/json');
+      appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
+      appSettings.hasUnsyncedChanges = false;
+      saveSettings();
+      showToast('Respaldo JSON descargado', 'emerald');
+    }
+
+    function handleImportFullJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          await applyRestoredPayload(parsed);
+          showToast('Respaldo JSON restaurado en IndexedDB', 'emerald');
+          closeModal('driveSyncModal');
+        } catch (err) {
+          showToast('Archivo JSON inválido', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function applyRestoredPayload(data) {
+      if (Array.isArray(data.tasks)) {
+        await idbClear('tasks');
+        for (const t of data.tasks) await idbPut('tasks', t);
+        tasks = data.tasks;
+      }
+      if (Array.isArray(data.assets)) {
+        await idbClear('assets');
+        for (const a of data.assets) await idbPut('assets', a);
+        assets = data.assets;
+      }
+      if (Array.isArray(data.logs)) {
+        await idbClear('logs');
+        for (const l of data.logs) await idbPut('logs', l);
+        logs = data.logs;
+      }
+      if (Array.isArray(data.photos)) {
+        await idbClear('photos');
+        for (const p of data.photos) await idbPut('photos', p);
+        photos = data.photos;
+      }
+      appSettings.hasUnsyncedChanges = false;
+      appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
+      saveSettings();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. CAPTURA DE CÁMARA, COMPRESIÓN CANVAS Y MARCA DE AGUA INDUSTRIAL
+    // =========================================================================
+    function compressAndWatermarkImage(file, watermarkLines, applyWatermark = true) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 1280;
+            let width = img.width;
+            let height = img.height;
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            if (applyWatermark && watermarkLines.length > 0) {
+              const fontSize = Math.max(14, Math.round(width * 0.022));
+              const lineHeight = Math.round(fontSize * 1.35);
+              const boxHeight = lineHeight * watermarkLines.length + 18;
+              ctx.fillStyle = 'rgba(9, 13, 22, 0.78)';
+              ctx.fillRect(0, height - boxHeight, width, boxHeight);
+
+              ctx.fillStyle = '#fbbf24';
+              ctx.font = `bold ${fontSize}px monospace`;
+              watermarkLines.forEach((line, i) => {
+                ctx.fillText(line, 16, height - boxHeight + lineHeight * (i + 0.85));
+              });
+            }
+
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const taskId = document.getElementById('detailTaskId').value;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const stage = document.getElementById('photoStageSelect').value;
+      const useWatermark = document.getElementById('watermarkToggle').checked;
+      const ecoList = (task.assetIds || []).join(', ') || 'Sin No. Eco';
+
+      showToast('Procesando y comprimiendo evidencia...', 'amber');
+
+      for (const file of files) {
+        const nowIso = new Date().toISOString();
+        const wmLines = [
+          `IT/OT MINA · ${task.id} · ${stage.toUpperCase()}`,
+          `FECHA: ${formatLocalTimestamp(nowIso)} | EQUIPOS: ${ecoList}`
+        ];
+
+        const compressedDataUrl = await compressAndWatermarkImage(file, wmLines, useWatermark);
+        const photoId = `PHO-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+        const photoRecord = {
+          id: photoId,
+          taskId,
+          stage,
+          timestamp: nowIso,
+          dataUrl: compressedDataUrl,
+          driveFileId: null,
+          driveUrl: null
+        };
+
+        await idbPut('photos', photoRecord);
+        photos.unshift(photoRecord);
+
+        const logRecord = {
+          id: `LOG-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          taskId,
+          timestamp: nowIso,
+          eventType: 'EVIDENCIA_FOTO',
+          note: `Evidencia fotográfica (${stage}) adjuntada en sitio.`,
+          photoId
+        };
+        await idbPut('logs', logRecord);
+        logs.unshift(logRecord);
+      }
+
+      await enqueueSyncAction('PHOTO_ADDED', { taskId });
+      renderDetailModalContent(taskId);
+      renderAll();
+      event.target.value = '';
+      showToast(`${files.length} fotografía(s) guardada(s)`, 'emerald');
+    }
+
+    // =========================================================================
+    // 7. FLUJO DE PENDIENTES Y TRANSICIONES CRONOLÓGICAS INALTERABLES
+    // =========================================================================
+    async function handleCreateNewTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('newTitle').value.trim();
+      if (!title) return;
+
+      const system = document.getElementById('newSystem').value;
+      const criticality = document.getElementById('newCriticality').value;
+      const owner = document.getElementById('newOwner').value.trim() || 'Sistemas Campo';
+      const initialNote = document.getElementById('newInitialNote').value.trim();
+
+      const checkedBoxes = document.querySelectorAll('#newTaskAssetsList input[type="checkbox"]:checked');
+      const selectedAssetIds = Array.from(checkedBoxes).map(cb => cb.value);
+
+      const maxNum = tasks.reduce((max, t) => {
+        const n = parseInt(t.id.replace(/\D/g, ''), 10);
+        return !isNaN(n) && n > max ? n : max;
+      }, 0);
+      const nextId = `TSK-${String(maxNum + 1).padStart(2, '0')}`;
+      const nowIso = new Date().toISOString();
+
+      const newTask = {
+        id: nextId,
+        title,
+        system,
+        criticality,
+        status: 'Pendiente',
+        progress: 0,
+        owner,
+        assetIds: selectedAssetIds,
+        createdAt: nowIso,
+        firstResponseAt: null,
+        pausedAt: null,
+        pausedMinutes: 0,
+        resolvedAt: null
+      };
+
+      const logEntry = {
+        id: `LOG-${Date.now()}`,
+        taskId: nextId,
+        timestamp: nowIso,
+        eventType: 'CREACION',
+        note: initialNote || 'Pendiente generado en campo.',
+        photoId: null
+      };
+
+      await idbPut('tasks', newTask);
+      await idbPut('logs', logEntry);
+      tasks.unshift(newTask);
+      logs.unshift(logEntry);
+
+      await enqueueSyncAction('TASK_CREATED', { taskId: nextId });
+      closeModal('newTaskModal');
+      renderAll();
+      showToast(`${nextId} creado con sello ${formatLocalTimestamp(nowIso)}`, 'emerald');
+    }
+
+    async function transitionTaskWorkflow(taskId, targetAction) {
+      const idx = tasks.findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+
+      const task = tasks[idx];
+      const nowIso = new Date().toISOString();
+      let eventType = 'CAMBIO_ESTADO';
+      let note = '';
+
+      if (targetAction === 'START_ATTENTION') {
+        if (task.status === 'Pausado / Terceros' && task.pausedAt) {
+          const pausedDelta = Math.max(0, (new Date(nowIso) - new Date(task.pausedAt)) / 60000);
+          task.pausedMinutes = (Number(task.pausedMinutes) || 0) + pausedDelta;
+          task.pausedAt = null;
+          eventType = 'REANUDACION';
+          note = `Atención reanudada en sitio (Pausa acumulada: ${Math.round(task.pausedMinutes)} min).`;
+        } else {
+          if (!task.firstResponseAt) {
+            task.firstResponseAt = nowIso;
+          }
+          eventType = 'INICIO_ATENCION';
+          note = 'Primera atención / diagnóstico iniciado en sitio.';
+        }
+        task.status = 'En Atención';
+        if (task.progress === 0) task.progress = 25;
+      } else if (targetAction === 'PAUSE_EXTERNAL') {
+        if (!task.firstResponseAt) task.firstResponseAt = nowIso;
+        task.status = 'Pausado / Terceros';
+        task.pausedAt = nowIso;
+        eventType = 'PAUSA_TERCEROS';
+        note = 'Pausado / escalado a proveedor o terceros (tiempo muerto excluido de MTTR neto).';
+      } else if (targetAction === 'RESOLVE_TASK') {
+        if (!task.firstResponseAt) task.firstResponseAt = nowIso;
+        if (task.status === 'Pausado / Terceros' && task.pausedAt) {
+          const pausedDelta = Math.max(0, (new Date(nowIso) - new Date(task.pausedAt)) / 60000);
+          task.pausedMinutes = (Number(task.pausedMinutes) || 0) + pausedDelta;
+          task.pausedAt = null;
+        }
+        task.status = 'Resuelto';
+        task.resolvedAt = nowIso;
+        task.progress = 100;
+        eventType = 'CIERRE_SOLUCION';
+        note = 'Solución validada y cierre operativo registrado.';
+      } else if (targetAction === 'REOPEN_TASK') {
+        task.status = 'En Atención';
+        task.resolvedAt = null;
+        if (task.progress === 100) task.progress = 80;
+        eventType = 'REAPERTURA';
+        note = 'Pendiente reabierto para verificación adicional.';
+      }
+
+      const logEntry = {
+        id: `LOG-${Date.now()}`,
+        taskId,
+        timestamp: nowIso,
+        eventType,
+        note,
+        photoId: null
+      };
+
+      await idbPut('tasks', task);
+      await idbPut('logs', logEntry);
+      logs.unshift(logEntry);
+
+      await enqueueSyncAction('WORKFLOW_TRANSITION', { taskId, targetAction });
+      if (!document.getElementById('taskDetailModal').classList.contains('hidden')) {
+        renderDetailModalContent(taskId);
+      }
+      renderAll();
+      showToast(`${taskId}: ${task.status}`, task.status === 'Resuelto' ? 'emerald' : 'amber');
+    }
+
+    async function appendManualLogToTask() {
+      const taskId = document.getElementById('detailTaskId').value;
+      const input = document.getElementById('newLogNoteInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const nowIso = new Date().toISOString();
+      const logEntry = {
+        id: `LOG-${Date.now()}`,
+        taskId,
+        timestamp: nowIso,
+        eventType: 'NOTA_TECNICA',
+        note: text,
+        photoId: null
+      };
+
+      await idbPut('logs', logEntry);
+      logs.unshift(logEntry);
+      input.value = '';
+
+      await enqueueSyncAction('LOG_ADDED', { taskId });
+      renderDetailModalContent(taskId);
+      renderAll();
+      showToast('Nota registrada en bitácora', 'emerald');
+    }
+
+    async function saveTaskMetadataChanges() {
+      const taskId = document.getElementById('detailTaskId').value;
+      const idx = tasks.findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+
+      const pendingNote = document.getElementById('newLogNoteInput').value.trim();
+      if (pendingNote) {
+        await appendManualLogToTask();
+      }
+
+      const checkedAssets = document.querySelectorAll('#detailAssetsContainer input[type="checkbox"]:checked');
+      tasks[idx].title = document.getElementById('detailTitle').value.trim() || tasks[idx].title;
+      tasks[idx].system = document.getElementById('detailSystem').value;
+      tasks[idx].criticality = document.getElementById('detailCriticality').value;
+      tasks[idx].owner = document.getElementById('detailOwner').value.trim();
+      tasks[idx].progress = Number(document.getElementById('detailProgressSlider').value);
+      tasks[idx].assetIds = Array.from(checkedAssets).map(cb => cb.value);
+
+      await idbPut('tasks', tasks[idx]);
+      await enqueueSyncAction('TASK_UPDATED', { taskId });
+      closeModal('taskDetailModal');
+      renderAll();
+      showToast(`Cambios guardados en ${taskId}`, 'emerald');
+    }
+
+    function confirmDeleteStepOne() {
+      document.getElementById('deleteTaskZone').innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-rose-300 font-bold">¿Eliminar definitivamente?</span>
+          <button type="button" onclick="executeDeleteTask()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
+          <button type="button" onclick="renderDetailModalContent(document.getElementById('detailTaskId').value)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">No</button>
+        </div>
+      `;
+    }
+
+    async function executeDeleteTask() {
+      const taskId = document.getElementById('detailTaskId').value;
+      await idbDelete('tasks', taskId);
+      tasks = tasks.filter(t => t.id !== taskId);
+      await enqueueSyncAction('TASK_DELETED', { taskId });
+      closeModal('taskDetailModal');
+      renderAll();
+      showToast(`Pendiente ${taskId} eliminado`, 'rose');
+    }
+
+    // =========================================================================
+    // 8. CATÁLOGO DE EQUIPOS / NÚMEROS ECONÓMICOS Y CARGA MASIVA
+    // =========================================================================
+    function fillSampleBulkAssets() {
+      document.getElementById('bulkAssetsTextarea').value =
+`CAM-715, Guardvant, Camión Acarreo 793F, Tajo Norte, Operativo
+CAM-718, Hexagon, Camión Acarreo 793F, Tajo Sur, Operativo
+EL-205, Guardvant, Camioneta Supervisión, Rampa Poniente, Operativo
+RBT-609, Rajant, Robot Prismas Trimble, Banco 1450, Operativo
+TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
+    }
+
+    function handleBulkAssetFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('bulkAssetsTextarea').value = e.target.result;
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    async function processBulkAssetsImport() {
+      const raw = document.getElementById('bulkAssetsTextarea').value.trim();
+      if (!raw) {
+        showToast('Pega al menos un registro de equipo', 'amber');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      let count = 0;
+
+      for (const line of lines) {
+        // Soporta tabuladores (copiado directo de Excel) o comas
+        const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+        const noEco = (parts[0] || '').trim().toUpperCase();
+        if (!noEco || noEco === 'NO_ECONOMICO') continue;
+
+        const assetObj = {
+          id: noEco,
+          noEconomico: noEco,
+          system: (parts[1] || 'Otros').trim(),
+          tipoEquipo: (parts[2] || 'Equipo Mina').trim(),
+          zona: (parts[3] || 'Sin Zona').trim(),
+          estadoBase: (parts[4] || 'Operativo').trim()
+        };
+
+        await idbPut('assets', assetObj);
+        const existingIdx = assets.findIndex(a => a.id === noEco);
+        if (existingIdx >= 0) assets[existingIdx] = assetObj;
+        else assets.push(assetObj);
+        count++;
+      }
+
+      await enqueueSyncAction('BULK_ASSETS_IMPORTED', { count });
+      closeModal('bulkAssetsModal');
+      renderAll();
+      showToast(`${count} No. Económicos importados al catálogo`, 'emerald');
+    }
+
+    function toggleBatchAssetSelection(assetId, checked) {
+      if (checked) selectedAssetsForBatch.add(assetId);
+      else selectedAssetsForBatch.delete(assetId);
+      renderWorkspace();
+    }
+
+    async function generateBatchTasksFromSelectedAssets() {
+      if (selectedAssetsForBatch.size === 0) return;
+      const nowIso = new Date().toISOString();
+      let maxNum = tasks.reduce((max, t) => {
+        const n = parseInt(t.id.replace(/\D/g, ''), 10);
+        return !isNaN(n) && n > max ? n : max;
+      }, 0);
+
+      let createdCount = 0;
+      for (const assetId of selectedAssetsForBatch) {
+        const asset = assets.find(a => a.id === assetId);
+        if (!asset) continue;
+        maxNum++;
+        const nextId = `TSK-${String(maxNum).padStart(2, '0')}`;
+        const newTask = {
+          id: nextId,
+          title: `Inspección / Mantenimiento en ${asset.noEconomico} (${asset.system} - ${asset.tipoEquipo})`,
+          system: asset.system || 'Otros',
+          criticality: 'Preventivo',
+          status: 'Pendiente',
+          progress: 0,
+          owner: 'Sistemas Campo',
+          assetIds: [asset.noEconomico],
+          createdAt: nowIso,
+          firstResponseAt: null,
+          pausedAt: null,
+          pausedMinutes: 0,
+          resolvedAt: null
+        };
+        const logEntry = {
+          id: `LOG-${Date.now()}-${createdCount}`,
+          taskId: nextId,
+          timestamp: nowIso,
+          eventType: 'CREACION_LOTE',
+          note: `Generado en lote desde Catálogo Maestro (${asset.zona}).`,
+          photoId: null
+        };
+        await idbPut('tasks', newTask);
+        await idbPut('logs', logEntry);
+        tasks.unshift(newTask);
+        logs.unshift(logEntry);
+        createdCount++;
+      }
+
+      selectedAssetsForBatch.clear();
+      await enqueueSyncAction('BATCH_TASKS_CREATED', { createdCount });
+      switchMainTab('list');
+      showToast(`${createdCount} pendientes generados en lote`, 'emerald');
+    }
+
+    // =========================================================================
+    // 9. RENDERIZADO DE UI (KPIs, LISTA, KANBAN, CATÁLOGO, ANALÍTICA)
+    // =========================================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCriticalityBadge(crit) {
+      const map = {
+        'Crítico': 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        'Alto': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        'Medio': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        'Preventivo': 'bg-teal-500/20 text-teal-300 border-teal-500/40'
+      };
+      return map[crit] || 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Pendiente': 'bg-slate-800 text-slate-300 border-slate-700',
+        'En Atención': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        'Pausado / Terceros': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        'Resuelto': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+      };
+      return map[status] || 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+
+    function updateKPIHeader() {
+      const activeTasks = tasks.filter(t => t.status !== 'Resuelto');
+      const resolvedTasks = tasks.filter(t => t.status === 'Resuelto');
+      const criticalActive = activeTasks.filter(t => t.criticality === 'Crítico').length;
+
+      document.getElementById('kpiBacklogCount').textContent = activeTasks.length;
+      document.getElementById('kpiCriticalCount').textContent = `${criticalActive} críticos`;
+      document.getElementById('kpiCompletionRatio').textContent = `${resolvedTasks.length}/${tasks.length} resueltos`;
+
+      // Evaluación SLA global
+      const metricsList = tasks.map(t => computeTaskMetrics(t));
+      const compliantCount = metricsList.filter(m => m.slaCompliant).length;
+      const breachedCount = tasks.length - compliantCount;
+      const slaPct = tasks.length > 0 ? Math.round((compliantCount / tasks.length) * 100) : 100;
+
+      document.getElementById('kpiSlaPercent').textContent = `${slaPct}%`;
+      document.getElementById('kpiSlaBreached').textContent = `${breachedCount} fuera SLA`;
+      document.getElementById('kpiSlaBar').style.width = `${slaPct}%`;
+
+      // TR promedio (solo de tareas que ya tienen primera atención)
+      const respondedTasks = tasks.filter(t => t.firstResponseAt);
+      if (respondedTasks.length > 0) {
+        const avgTr = respondedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).responseMinutes, 0) / respondedTasks.length;
+        document.getElementById('kpiAvgTr').textContent = formatDurationMinutes(avgTr);
+      } else {
+        document.getElementById('kpiAvgTr').textContent = '--';
+      }
+
+      // MTTR Neto y Bruto (tareas resueltas o en atención avanzada)
+      if (resolvedTasks.length > 0) {
+        const avgNet = resolvedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).netMinutes, 0) / resolvedTasks.length;
+        const avgGross = resolvedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).grossMinutes, 0) / resolvedTasks.length;
+        document.getElementById('kpiAvgMttrNet').textContent = formatDurationMinutes(avgNet);
+        document.getElementById('kpiAvgMttrGross').textContent = `Bruto: ${formatDurationMinutes(avgGross)}`;
+      } else {
+        document.getElementById('kpiAvgMttrNet').textContent = '--';
+        document.getElementById('kpiAvgMttrGross').textContent = 'Sin cierres aún';
+      }
+
+      document.getElementById('kpiAssetsCount').textContent = assets.length;
+      document.getElementById('kpiPhotosCount').textContent = `${photos.length} fotos`;
+    }
+
+    function getFilteredTasks() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const sys = document.getElementById('filterSystem').value;
+      const st = document.getElementById('filterStatus').value;
+      const crit = document.getElementById('filterCriticality').value;
+
+      return tasks.filter(t => {
+        if (sys !== 'ALL' && t.system !== sys) return false;
+        if (st !== 'ALL' && t.status !== st) return false;
+        if (crit !== 'ALL' && t.criticality !== crit) return false;
+        if (q) {
+          const inAssets = (t.assetIds || []).some(a => a.toLowerCase().includes(q));
+          const inTitle = t.title.toLowerCase().includes(q);
+          const inOwner = (t.owner || '').toLowerCase().includes(q);
+          const inId = t.id.toLowerCase().includes(q);
+          return inAssets || inTitle || inOwner || inId;
+        }
+        return true;
+      });
+    }
+
+    function switchMainTab(tabName) {
+      activeTab = tabName;
+      ['list', 'kanban', 'assets', 'analytics'].forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950 btn-primary-contrast inline-flex items-center gap-2';
+        } else {
+          btn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-slate-300 hover:bg-slate-800 inline-flex items-center gap-2';
+        }
+      });
+
+      const filterBar = document.getElementById('taskFilterBar');
+      if (tabName === 'list' || tabName === 'kanban') filterBar.classList.remove('hidden');
+      else filterBar.classList.add('hidden');
+
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const container = document.getElementById('workspaceContainer');
+      if (activeTab === 'list') renderListWorkspace(container);
+      else if (activeTab === 'kanban') renderKanbanWorkspace(container);
+      else if (activeTab === 'assets') renderAssetsWorkspace(container);
+      else if (activeTab === 'analytics') renderAnalyticsWorkspace(container);
+    }
+
+    function renderListWorkspace(container) {
+      const list = getFilteredTasks();
+      if (list.length === 0) {
+        container.innerHTML = `<div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center text-slate-400 text-sm">No se encontraron pendientes con los filtros actuales.</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="space-y-3">` + list.map(t => {
+        const m = computeTaskMetrics(t);
+        const taskLogs = logs.filter(l => l.taskId === t.id);
+        const taskPhotos = photos.filter(p => p.taskId === t.id);
+        const latestLog = taskLogs[0];
+
+        let quickActionBtn = '';
+        if (t.status === 'Pendiente') {
+          quickActionBtn = `<button onclick="transitionTaskWorkflow('${t.id}', 'START_ATTENTION')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">▶ Iniciar Atención</button>`;
+        } else if (t.status === 'En Atención') {
+          quickActionBtn = `
+            <button onclick="transitionTaskWorkflow('${t.id}', 'PAUSE_EXTERNAL')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">⏸ Pausar</button>
+            <button onclick="transitionTaskWorkflow('${t.id}', 'RESOLVE_TASK')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">✓ Resolver</button>
+          `;
+        } else if (t.status === 'Pausado / Terceros') {
+          quickActionBtn = `
+            <button onclick="transitionTaskWorkflow('${t.id}', 'START_ATTENTION')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">▶ Reanudar</button>
+            <button onclick="transitionTaskWorkflow('${t.id}', 'RESOLVE_TASK')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">✓ Resolver</button>
+          `;
+        }
+
+        return `
+          <article class="surface-card bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-5 transition shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-2 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-950 text-amber-400 border border-slate-800">${escapeHTML(t.id)}</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded border ${getCriticalityBadge(t.criticality)}">${escapeHTML(t.criticality)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">${escapeHTML(t.system)}</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded border ${getStatusBadge(t.status)}">${escapeHTML(t.status)}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded border ${m.slaCompliant ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/40'}">
+                    ${m.slaCompliant ? 'SLA OK' : 'SLA EXCEDIDO'}
+                  </span>
+                </div>
+
+                <h3 onclick="openTaskDetail('${t.id}')" class="text-base sm:text-lg font-bold text-white hover:text-amber-400 transition cursor-pointer leading-snug ${t.status === 'Resuelto' ? 'line-through opacity-70' : ''}">
+                  ${escapeHTML(t.title)}
+                </h3>
+
+                <!-- Equipos vinculados + Sellos de tiempo resumidos -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  ${(t.assetIds || []).map(aid => `<span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-950 text-sky-300 border border-slate-800">🚜 ${escapeHTML(aid)}</span>`).join('')}
+                  <span class="text-slate-400">Resp: <strong class="text-slate-200">${escapeHTML(t.owner)}</strong></span>
+                  <span class="font-mono text-[11px] text-slate-400">· TR: <strong class="text-sky-300">${formatDurationMinutes(m.responseMinutes)}</strong></span>
+                  <span class="font-mono text-[11px] text-slate-400">· MTTR Neto: <strong class="text-amber-300">${formatDurationMinutes(m.netMinutes)}</strong></span>
+                  ${taskPhotos.length > 0 ? `<span class="font-mono text-[11px] text-emerald-400">· 📷 ${taskPhotos.length} foto(s)</span>` : ''}
+                </div>
+
+                ${latestLog ? `
+                  <div class="surface-sub text-xs text-slate-300 bg-slate-950/80 border border-slate-800/80 rounded-xl px-3 py-2 flex items-start gap-2">
+                    <span class="font-mono text-[11px] text-amber-400 shrink-0">[${formatLocalTimestamp(latestLog.timestamp)}]</span>
+                    <span>${escapeHTML(latestLog.note)}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Controles Táctiles Rápidos -->
+              <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-2.5 lg:w-64 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-800">
+                <div class="w-full">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">Avance</span>
+                    <span class="font-mono font-extrabold text-white">${t.progress}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div class="h-full bg-amber-400 transition-all" style="width:${t.progress}%"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-1.5 w-full">
+                  ${quickActionBtn}
+                  <button onclick="openTaskDetail('${t.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold cursor-pointer">
+                    Bitácora / Cámara
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function renderKanbanWorkspace(container) {
+      const list = getFilteredTasks();
+      const cols = ['Pendiente', 'En Atención', 'Pausado / Terceros', 'Resuelto'];
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">` + cols.map(colStatus => {
+        const colTasks = list.filter(t => t.status === colStatus);
+        return `
+          <div ondragover="event.preventDefault(); this.classList.add('kanban-col-drag-over')" ondragleave="this.classList.remove('kanban-col-drag-over')" ondrop="handleKanbanDrop(event, '${colStatus}')" class="surface-card bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex flex-col min-h-[450px] transition">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+              <span class="text-sm font-extrabold text-white">${colStatus}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-950 font-mono text-xs font-bold text-amber-400 border border-slate-800">${colTasks.length}</span>
+            </div>
+            <div class="space-y-3 flex-1">
+              ${colTasks.map(t => {
+                const m = computeTaskMetrics(t);
+                return `
+                  <div draggable="true" ondragstart="draggedTaskId='${t.id}'" onclick="openTaskDetail('${t.id}')" class="surface-sub bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-3.5 space-y-2.5 cursor-pointer transition">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[11px] font-bold text-amber-400">${t.id} · ${t.system}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${getCriticalityBadge(t.criticality)}">${t.criticality}</span>
+                    </div>
+                    <h4 class="text-sm font-bold text-white leading-snug">${escapeHTML(t.title)}</h4>
+                    <div class="flex flex-wrap gap-1">
+                      ${(t.assetIds || []).map(a => `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-sky-300 border border-slate-800">${escapeHTML(a)}</span>`).join('')}
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">
+                      <span>MTTR: ${formatDurationMinutes(m.netMinutes)}</span>
+                      <span class="text-white font-bold">${t.progress}%</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    async function handleKanbanDrop(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('kanban-col-drag-over');
+      if (!draggedTaskId) return;
+      const mapAction = {
+        'En Atención': 'START_ATTENTION',
+        'Pausado / Terceros': 'PAUSE_EXTERNAL',
+        'Resuelto': 'RESOLVE_TASK',
+        'Pendiente': 'REOPEN_TASK'
+      };
+      await transitionTaskWorkflow(draggedTaskId, mapAction[newStatus] || 'START_ATTENTION');
+      draggedTaskId = null;
+    }
+
+    function renderAssetsWorkspace(container) {
+      const selectedCount = selectedAssetsForBatch.size;
+      container.innerHTML = `
+        <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Catálogo Maestro de Equipos / Números Económicos</h2>
+              <p class="text-xs text-slate-400">Selecciona equipos para generar órdenes de mantenimiento preventivo o inspección en lote.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${selectedCount > 0 ? `
+                <button onclick="generateBatchTasksFromSelectedAssets()" class="btn-primary-contrast px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                  + Generar ${selectedCount} Pendiente(s) en Lote
+                </button>
+              ` : ''}
+              <button onclick="openModal('bulkAssetsModal')" class="btn-primary-contrast px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                Carga Masiva (Excel / CSV)
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 font-mono uppercase">
+                  <th class="py-3 px-3">Sel.</th>
+                  <th class="py-3 px-3">No. Económico</th>
+                  <th class="py-3 px-3">Sistema</th>
+                  <th class="py-3 px-3">Tipo de Equipo</th>
+                  <th class="py-3 px-3">Ubicación / Zona</th>
+                  <th class="py-3 px-3">Estado Base</th>
+                  <th class="py-3 px-3">Incidencias Activas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                ${assets.map(a => {
+                  const activeCount = tasks.filter(t => t.status !== 'Resuelto' && (t.assetIds || []).includes(a.noEconomico)).length;
+                  const isChecked = selectedAssetsForBatch.has(a.id);
+                  return `
+                    <tr class="hover:bg-slate-800/40">
+                      <td class="py-3 px-3">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBatchAssetSelection('${a.id}', this.checked)" class="w-4 h-4 accent-amber-500 cursor-pointer" />
+                      </td>
+                      <td class="py-3 px-3 font-mono font-extrabold text-amber-400">${escapeHTML(a.noEconomico)}</td>
+                      <td class="py-3 px-3 font-semibold text-purple-300">${escapeHTML(a.system)}</td>
+                      <td class="py-3 px-3 text-white">${escapeHTML(a.tipoEquipo)}</td>
+                      <td class="py-3 px-3 text-slate-300">${escapeHTML(a.zona)}</td>
+                      <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">${escapeHTML(a.estadoBase)}</span></td>
+                      <td class="py-3 px-3 font-mono font-bold ${activeCount > 0 ? 'text-rose-400' : 'text-emerald-400'}">${activeCount}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnalyticsWorkspace(container) {
+      // Distribución por Sistema
+      const systemCounts = {};
+      tasks.forEach(t => {
+        systemCounts[t.system] = (systemCounts[t.system] || 0) + 1;
+      });
+      const maxSys = Math.max(1, ...Object.values(systemCounts));
+
+      // Top Reincidencia por No. Económico
+      const assetFreq = {};
+      tasks.forEach(t => {
+        (t.assetIds || []).forEach(aid => {
+          assetFreq[aid] = (assetFreq[aid] || 0) + 1;
+        });
+      });
+      const topAssets = Object.entries(assetFreq).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Distribución por Sistema IT/OT -->
+          <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-extrabold text-white">Distribución Operativa por Sistema IT/OT</h3>
+            <div class="space-y-3">
+              ${Object.entries(systemCounts).sort((a, b) => b[1] - a[1]).map(([sys, count]) => {
+                const pct = Math.round((count / maxSys) * 100);
+                return `
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-bold text-slate-200">${escapeHTML(sys)}</span>
+                      <span class="font-mono text-amber-400 font-bold">${count} pendiente(s)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                      <div class="h-full bg-gradient-to-r from-amber-500 to-sky-400" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Top Reincidencia por Número Económico -->
+          <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-extrabold text-white">Top Equipos / No. Económicos con Mayor Atención</h3>
+            ${topAssets.length === 0 ? `<p class="text-xs text-slate-400">Aún no hay equipos vinculados a incidencias.</p>` : `
+              <div class="space-y-2.5">
+                ${topAssets.map(([eco, cnt]) => {
+                  const assetInfo = assets.find(a => a.noEconomico === eco);
+                  return `
+                    <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                      <div>
+                        <span class="font-mono font-extrabold text-amber-400 text-sm">${escapeHTML(eco)}</span>
+                        <span class="text-xs text-slate-400 ml-2">${assetInfo ? escapeHTML(assetInfo.tipoEquipo + ' · ' + assetInfo.zona) : ''}</span>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono text-xs font-bold">${cnt} registro(s)</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODALES DE DETALLE, NUEVO PENDIENTE, SLA Y DRIVE
+    // =========================================================================
+    function openNewTaskModal() {
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newOwner').value = '';
+      document.getElementById('newInitialNote').value = '';
+      document.getElementById('newAssetSearch').value = '';
+      renderNewTaskAssetSelector();
+      openModal('newTaskModal');
+    }
+
+    function renderNewTaskAssetSelector() {
+      const q = document.getElementById('newAssetSearch').value.trim().toLowerCase();
+      const filtered = assets.filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
+      document.getElementById('newTaskAssetsList').innerHTML = filtered.map(a => `
+        <label class="flex items-center gap-2 text-xs text-slate-200 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+          <input type="checkbox" value="${escapeHTML(a.noEconomico)}" class="accent-amber-500" />
+          <span class="font-mono font-bold text-amber-400">${escapeHTML(a.noEconomico)}</span>
+          <span class="text-slate-400 truncate">${escapeHTML(a.system)}</span>
+        </label>
+      `).join('');
+    }
+
+    function openTaskDetail(taskId) {
+      renderDetailModalContent(taskId);
+      openModal('taskDetailModal');
+    }
+
+    function renderDetailModalContent(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const m = computeTaskMetrics(task);
+      document.getElementById('detailTaskId').value = task.id;
+      document.getElementById('detailTaskIdBadge').textContent = `${task.id} · ${task.system}`;
+      document.getElementById('detailCurrentStateText').textContent = `Estado Actual: ${task.status}`;
+
+      const slaBadge = document.getElementById('detailSlaLiveBadge');
+      slaBadge.textContent = m.slaCompliant ? 'SLA EN TIEMPO' : 'SLA EXCEDIDO';
+      slaBadge.className = `px-2.5 py-1 rounded-lg font-mono text-xs font-bold border ${
+        m.slaCompliant ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+      }`;
+
+      // Sellos de tiempo inalterables
+      document.getElementById('stampCreated').textContent = formatLocalTimestamp(task.createdAt);
+      document.getElementById('stampFirstResponse').textContent = task.firstResponseAt
+        ? `${formatLocalTimestamp(task.firstResponseAt)} (${formatDurationMinutes(m.responseMinutes)})`
+        : `Esperando (${formatDurationMinutes(m.responseMinutes)})`;
+      document.getElementById('stampPausedTotal').textContent = formatDurationMinutes(m.totalPausedMinutes);
+      document.getElementById('stampResolved').textContent = task.resolvedAt
+        ? `${formatLocalTimestamp(task.resolvedAt)} (${formatDurationMinutes(m.netMinutes)})`
+        : `Activo: ${formatDurationMinutes(m.netMinutes)}`;
+
+      // Botones de transición cronológica
+      const wfBox = document.getElementById('workflowActionButtons');
+      if (task.status === 'Pendiente') {
+        wfBox.innerHTML = `
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'START_ATTENTION')" class="btn-primary-contrast px-4 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer">▶ Iniciar Atención en Sitio</button>
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'PAUSE_EXTERNAL')" class="px-4 py-3 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">⏸ Pausar / Escalar Terceros</button>
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'RESOLVE_TASK')" class="btn-primary-contrast px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">✓ Cerrar / Solución Validada</button>
+        `;
+      } else if (task.status === 'En Atención') {
+        wfBox.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center justify-center">● Atención en Curso</div>
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'PAUSE_EXTERNAL')" class="px-4 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">⏸ Pausar / Proveedor</button>
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'RESOLVE_TASK')" class="btn-primary-contrast px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">✓ Cerrar / Solución Validada</button>
+        `;
+      } else if (task.status === 'Pausado / Terceros') {
+        wfBox.innerHTML = `
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'START_ATTENTION')" class="btn-primary-contrast px-4 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer">▶ Reanudar Atención</button>
+          <div class="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-center">⏸ Pausado Externo</div>
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'RESOLVE_TASK')" class="btn-primary-contrast px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">✓ Cerrar / Solución Validada</button>
+        `;
+      } else {
+        wfBox.innerHTML = `
+          <button type="button" onclick="transitionTaskWorkflow('${task.id}', 'REOPEN_TASK')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold cursor-pointer">↺ Reabrir Pendiente</button>
+          <div class="sm:col-span-2 px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center justify-center">✓ Resuelto y Auditado</div>
+        `;
+      }
+
+      // Campos editables
+      document.getElementById('detailTitle').value = task.title;
+      document.getElementById('detailSystem').value = task.system;
+      document.getElementById('detailCriticality').value = task.criticality;
+      document.getElementById('detailOwner').value = task.owner || '';
+      document.getElementById('detailProgressSlider').value = task.progress;
+      document.getElementById('detailProgressLabel').textContent = `${task.progress}%`;
+      document.getElementById('detailAssetFilter').value = '';
+      renderDetailAssetCheckboxes();
+
+      // Galería de fotos de la tarea
+      const taskPhotos = photos.filter(p => p.taskId === task.id);
+      document.getElementById('detailPhotosGallery').innerHTML = taskPhotos.map(p => `
+        <div onclick="openLightbox('${p.id}')" class="relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-video cursor-pointer">
+          <img src="${p.dataUrl}" alt="${escapeHTML(p.stage)}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+          <div class="absolute bottom-0 inset-x-0 bg-black/75 px-2 py-1 text-[10px] font-mono text-amber-300 truncate">
+            ${escapeHTML(p.stage)}
+          </div>
+        </div>
+      `).join('');
+
+      // Timeline de auditoría
+      const taskLogs = logs.filter(l => l.taskId === task.id);
+      document.getElementById('detailLogsCounter').textContent = `${taskLogs.length} eventos`;
+      document.getElementById('detailLogsTimeline').innerHTML = taskLogs.map(l => `
+        <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <span class="font-mono text-[11px] text-amber-400 mr-2">[${formatLocalTimestamp(l.timestamp)}]</span>
+            <span class="text-slate-200">${escapeHTML(l.note)}</span>
+          </div>
+          <span class="font-mono text-[10px] text-slate-500 shrink-0">${escapeHTML(l.eventType)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('deleteTaskZone').innerHTML = `
+        <button type="button" onclick="confirmDeleteStepOne()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold cursor-pointer">
+          Eliminar Pendiente
+        </button>
+      `;
+    }
+
+    function renderDetailAssetCheckboxes() {
+      const taskId = document.getElementById('detailTaskId').value;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const q = document.getElementById('detailAssetFilter').value.trim().toLowerCase();
+      const linked = new Set(task.assetIds || []);
+
+      const filtered = assets.filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
+      document.getElementById('detailAssetsContainer').innerHTML = filtered.map(a => `
+        <label class="flex items-center justify-between gap-2 text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" value="${escapeHTML(a.noEconomico)}" ${linked.has(a.noEconomico) ? 'checked' : ''} class="accent-amber-500" />
+            <span class="font-mono font-bold text-amber-400">${escapeHTML(a.noEconomico)}</span>
+          </div>
+          <span class="text-[11px] text-slate-400">${escapeHTML(a.system)}</span>
+        </label>
+      `).join('');
+    }
+
+    function openLightbox(photoId) {
+      const p = photos.find(item => item.id === photoId);
+      if (!p) return;
+      document.getElementById('lightboxImg').src = p.dataUrl;
+      document.getElementById('lightboxCaption').textContent = `${p.taskId} · ${p.stage} · ${formatLocalTimestamp(p.timestamp)}`;
+      openModal('photoLightboxModal');
+    }
+
+    function openSlaConfigModal() {
+      const levels = ['Crítico', 'Alto', 'Medio', 'Preventivo'];
+      document.getElementById('slaConfigFormContainer').innerHTML = levels.map(lvl => {
+        const cfg = appSettings.slaTargets[lvl];
+        return `
+          <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3 grid grid-cols-3 items-center gap-3">
+            <span class="font-bold text-white">${lvl}</span>
+            <div>
+              <label class="block text-[10px] text-slate-400">Resp. Obj (min)</label>
+              <input id="slaResp-${lvl}" type="number" min="5" value="${cfg.responseMin}" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg font-mono text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400">Sol. Neta (hrs)</label>
+              <input id="slaRes-${lvl}" type="number" min="1" value="${cfg.resolutionHours}" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg font-mono text-xs text-white" />
+            </div>
+          </div>
+        `;
+      }).join('');
+      openModal('slaConfigModal');
+    }
+
+    function saveSlaConfig() {
+      ['Crítico', 'Alto', 'Medio', 'Preventivo'].forEach(lvl => {
+        const rMin = Number(document.getElementById(`slaResp-${lvl}`).value) || 60;
+        const sHrs = Number(document.getElementById(`slaRes-${lvl}`).value) || 24;
+        appSettings.slaTargets[lvl] = { responseMin: rMin, resolutionHours: sHrs };
+      });
+      saveSettings();
+      closeModal('slaConfigModal');
+      renderAll();
+      showToast('Parámetros SLA actualizados', 'emerald');
+    }
+
+    function openDriveModal() {
+      document.getElementById('oauthClientIdInput').value = appSettings.clientId || '';
+      document.getElementById('autoSyncDriveCheckbox').checked = Boolean(appSettings.autoSync);
+      updateSyncUI();
+      openModal('driveSyncModal');
+    }
+
+    function toggleAutoSyncDrive(checked) {
+      appSettings.autoSync = checked;
+      saveSettings();
+      showToast(checked ? 'Auto-sincronización Drive activada' : 'Auto-sincronización desactivada', 'amber');
+    }
+
+    function toggleSunlightMode() {
+      appSettings.sunlightMode = !appSettings.sunlightMode;
+      document.body.classList.toggle('sunlight-mode', appSettings.sunlightMode);
+      saveSettings();
+      showToast(appSettings.sunlightMode ? 'Modo Alto Contraste Solar Activado' : 'Modo Oscuro Industrial Activado', 'amber');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg, color = 'emerald') {
+      const toast = document.getElementById('toastNotification');
+      const dot = document.getElementById('toastDot');
+      document.getElementById('toastMessage').textContent = msg;
+      dot.className = `w-3 h-3 rounded-full ${color === 'amber' ? 'bg-amber-400' : color === 'rose' ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+    }
+
+    function renderAll() {
+      updateKPIHeader();
+      updateSyncUI();
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 11. ARRANQUE DE LA APLICACIÓN PWA
+    // =========================================================================
+    window.addEventListener('online', () => {
+      updateSyncUI();
+      if (appSettings.autoSync && googleAccessToken && syncQueue.length > 0) {
+        syncNowToGoogleDrive(true);
+      }
+    });
+    window.addEventListener('offline', updateSyncUI);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSettingsFromLocalStorage();
+      registerInlineServiceWorker();
+
+      try {
+        await initIndexedDB();
+        tasks = await idbGetAll('tasks');
+        assets = await idbGetAll('assets');
+        logs = await idbGetAll('logs');
+        photos = await idbGetAll('photos');
+        syncQueue = await idbGetAll('sync_queue');
+
+        if (assets.length === 0) {
+          assets = getSeedAssets();
+          for (const a of assets) await idbPut('assets', a);
+        }
+
+        if (tasks.length === 0) {
+          const { seedTasks, seedLogs } = getSeedTasksAndLogs();
+          tasks = seedTasks;
+          logs = seedLogs;
+          for (const t of tasks) await idbPut('tasks', t);
+          for (const l of logs) await idbPut('logs', l);
+        }
+
+        // Ordenar logs más recientes primero
+        logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        renderAll();
+      } catch (err) {
+        console.error('Error iniciando IndexedDB:', err);
+        showToast('Error iniciando base de datos local', 'rose');
+      }
+    });
+  </script>
+</body>
+</html>
