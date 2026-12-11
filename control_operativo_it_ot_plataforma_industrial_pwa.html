@@ -116,6 +116,9 @@
                 <span id="syncQueueBadge" class="hidden px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   Cola: 0
                 </span>
+                <span id="deviceIdBadge" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-400 border border-slate-700" title="Identificador único de este dispositivo">
+                  DEV
+                </span>
               </div>
               <p class="text-xs text-slate-400 hidden sm:block">Monitoreo de Sistemas / Gemini · Sync Merge Multi-Dispositivo · SLA & MTTR</p>
             </div>
@@ -187,7 +190,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button onclick="syncNowToGoogleDrive()" id="btnQuickSyncDrive" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer">
+        <button onclick="syncNowToGoogleDrive(false, true)" id="btnQuickSyncDrive" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -641,7 +644,7 @@
       </div>
       <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-2">
         <button onclick="closeModal('slaConfigModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
-        <button onclick="saveSlaConfig()" class="btn-primary-contrast px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Guardar SLA</button>
+        <button onclick="saveSlaConfig()" class="btn-primary-contrast px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">Guardar SLA</button>
       </div>
     </div>
   </div>
@@ -664,17 +667,17 @@
             <span id="oauthStatusPill" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">Desconectado</span>
           </div>
           <p class="text-xs text-slate-400">
-            Al sincronizar, primero descarga y fusiona el estado remoto de <code class="text-emerald-400 font-mono">respaldo_completo_it_ot.json</code> con tu base local antes de subir el consolidado.
+            Al sincronizar, descarga y fusiona el estado remoto de <code class="text-emerald-400 font-mono">respaldo_completo_it_ot.json</code> con tu base local antes de subir el consolidado.
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="oauthClientIdInput" type="text" placeholder="Pega tu Google Cloud OAuth Client ID (.apps.googleusercontent.com)" class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-xs text-white focus:outline-none" />
-            <button onclick="connectGoogleDrive()" class="btn-primary-contrast px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+            <button onclick="connectGoogleDrive(true)" class="btn-primary-contrast px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
               Conectar OAuth2
             </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button onclick="syncNowToGoogleDrive()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
+            <button onclick="syncNowToGoogleDrive(false, true)" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
               Fusionar y Subir a Drive
             </button>
             <button onclick="pullFromGoogleDrive()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">
@@ -718,6 +721,7 @@
     const DB_NAME = 'MinaITOT_DB';
     const DB_VERSION = 1;
     const SETTINGS_KEY = 'mina_itot_pwa_settings_v2';
+    const DEVICE_KEY = 'mina_itot_device_tag_v1';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
     let db = null;
@@ -732,7 +736,7 @@
 
     let appSettings = {
       clientId: '',
-      autoSync: false,
+      autoSync: true,
       sunlightMode: false,
       lastDriveSync: null,
       hasUnsyncedChanges: true,
@@ -746,8 +750,31 @@
     };
 
     let googleAccessToken = null;
+    let googleTokenExpiresAt = 0;
     let googleTokenClient = null;
     let autoSyncTimer = null;
+    let pendingActionAfterAuth = null;
+
+    function getDeviceTag() {
+      let tag = localStorage.getItem(DEVICE_KEY);
+      if (!tag) {
+        const ua = navigator.userAgent || '';
+        const prefix = /Android|iPhone/i.test(ua)
+          ? (/Mobile/i.test(ua) ? 'CEL' : 'TAB')
+          : (/iPad|Tablet/i.test(ua) ? 'TAB' : 'PC');
+        const rand = Math.random().toString(36).substring(2, 5).toUpperCase();
+        tag = `${prefix}-${rand}`;
+        localStorage.setItem(DEVICE_KEY, tag);
+      }
+      return tag;
+    }
+
+    function generateUniqueTaskId() {
+      const tag = getDeviceTag();
+      const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+      const rand = Math.floor(Math.random() * 36).toString(36).toUpperCase();
+      return `TSK-${tag}-${stamp}${rand}`;
+    }
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
@@ -802,7 +829,7 @@
     function registerInlineServiceWorker() {
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'mina-itot-pwa-v1';
+          const CACHE_NAME = 'mina-itot-pwa-v2';
           self.addEventListener('install', (e) => self.skipWaiting());
           self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
           self.addEventListener('fetch', (e) => {
@@ -1174,6 +1201,10 @@
       updateSyncUI();
     }
 
+    function hasValidGoogleToken() {
+      return Boolean(googleAccessToken && Date.now() < googleTokenExpiresAt);
+    }
+
     async function enqueueSyncAction(type, payload = {}) {
       appSettings.hasUnsyncedChanges = true;
       saveSettings();
@@ -1181,15 +1212,22 @@
       const item = {
         type,
         payload,
+        device: getDeviceTag(),
         timestamp: new Date().toISOString()
       };
       await idbPut('sync_queue', item);
       syncQueue = await idbGetAll('sync_queue');
       updateSyncUI();
 
-      if (appSettings.autoSync && googleAccessToken && navigator.onLine) {
+      if (appSettings.autoSync && navigator.onLine) {
         clearTimeout(autoSyncTimer);
-        autoSyncTimer = setTimeout(() => syncNowToGoogleDrive(true), 1500);
+        autoSyncTimer = setTimeout(() => {
+          if (hasValidGoogleToken()) {
+            syncNowToGoogleDrive(true, false);
+          } else if (appSettings.clientId) {
+            requestGoogleTokenSilentOrPrompt(false, () => syncNowToGoogleDrive(true, false));
+          }
+        }, 1200);
       }
     }
 
@@ -1204,6 +1242,9 @@
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> Offline (Mina)`;
       }
 
+      const devBadge = document.getElementById('deviceIdBadge');
+      if (devBadge) devBadge.textContent = getDeviceTag();
+
       const qBadge = document.getElementById('syncQueueBadge');
       if (syncQueue.length > 0) {
         qBadge.classList.remove('hidden');
@@ -1217,13 +1258,23 @@
       const sub = document.getElementById('driveSyncSubtext');
       const oauthPill = document.getElementById('oauthStatusPill');
 
-      if (googleAccessToken && oauthPill) {
-        oauthPill.textContent = 'Conectado a Drive';
-        oauthPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      if (oauthPill) {
+        if (hasValidGoogleToken()) {
+          oauthPill.textContent = 'Conectado a Drive';
+          oauthPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else if (appSettings.clientId) {
+          oauthPill.textContent = 'Token expirado / reconectar';
+          oauthPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        } else {
+          oauthPill.textContent = 'Desconectado';
+          oauthPill.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400';
+        }
       }
 
-      if (appSettings.hasUnsyncedChanges) {
-        statusBadge.textContent = 'Cambios locales pendientes de Drive';
+      if (appSettings.hasUnsyncedChanges || syncQueue.length > 0) {
+        statusBadge.textContent = syncQueue.length > 0
+          ? `${syncQueue.length} cambio(s) local(es) pendientes de Drive`
+          : 'Cambios locales pendientes de Drive';
         statusBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
         if (dot) dot.classList.remove('hidden');
       } else {
@@ -1232,17 +1283,63 @@
         if (dot) dot.classList.add('hidden');
       }
 
-      sub.textContent = `IndexedDB Offline-First + Fusión por ID/Timestamp · Último respaldo Drive: ${appSettings.lastDriveSync || 'Sin sincronizar'}`;
+      sub.textContent = `Dispositivo: ${getDeviceTag()} · Fusión ID/Timestamp · Último Drive: ${appSettings.lastDriveSync || 'Sin sincronizar'}`;
     }
 
-    function connectGoogleDrive() {
-      const inputId = document.getElementById('oauthClientIdInput').value.trim() || appSettings.clientId;
+    function ensureGoogleTokenClient(clientId) {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) return false;
+      if (!googleTokenClient || appSettings.clientId !== clientId) {
+        googleTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp && resp.access_token) {
+              googleAccessToken = resp.access_token;
+              const expiresInSec = Number(resp.expires_in) || 3500;
+              googleTokenExpiresAt = Date.now() + Math.max(60, expiresInSec - 120) * 1000;
+              updateSyncUI();
+              const cb = pendingActionAfterAuth;
+              pendingActionAfterAuth = null;
+              if (cb) {
+                await cb();
+              } else {
+                showToast('Google Drive conectado', 'emerald');
+                await syncNowToGoogleDrive(false, false);
+              }
+            } else {
+              pendingActionAfterAuth = null;
+              updateSyncUI();
+            }
+          },
+          error_callback: () => {
+            pendingActionAfterAuth = null;
+            updateSyncUI();
+          }
+        });
+      }
+      return true;
+    }
+
+    function requestGoogleTokenSilentOrPrompt(allowPrompt = false, onSuccessCallback = null) {
+      const clientId = appSettings.clientId;
+      if (!clientId || window.location.protocol === 'file:' || !navigator.onLine) return false;
+      if (!ensureGoogleTokenClient(clientId)) return false;
+
+      pendingActionAfterAuth = onSuccessCallback;
+      googleTokenClient.requestAccessToken({ prompt: allowPrompt ? 'consent' : '' });
+      return true;
+    }
+
+    function connectGoogleDrive(forceConsent = true) {
+      const inputEl = document.getElementById('oauthClientIdInput');
+      const inputId = (inputEl ? inputEl.value.trim() : '') || appSettings.clientId;
       if (!inputId) {
         showToast('Ingresa tu Google Cloud OAuth Client ID', 'amber');
         return;
       }
       if (window.location.protocol === 'file:') {
-        document.getElementById('driveModalLog').textContent = 'OAuth2 requiere http://localhost o HTTPS. Usa Modo Híbrido Manual.';
+        const logEl = document.getElementById('driveModalLog');
+        if (logEl) logEl.textContent = 'OAuth2 requiere http://localhost o HTTPS. Usa Modo Híbrido Manual.';
         showToast('En file:// usa Modo Híbrido Manual', 'amber');
         return;
       }
@@ -1254,31 +1351,23 @@
       appSettings.clientId = inputId;
       saveSettings();
 
-      googleTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: inputId,
-        scope: DRIVE_SCOPE,
-        callback: async (resp) => {
-          if (resp && resp.access_token) {
-            googleAccessToken = resp.access_token;
-            updateSyncUI();
-            showToast('Google Drive conectado', 'emerald');
-            await syncNowToGoogleDrive(false);
-          } else {
-            showToast('Autorización cancelada', 'rose');
-          }
-        }
-      });
-
-      googleTokenClient.requestAccessToken({ prompt: 'consent' });
+      ensureGoogleTokenClient(inputId);
+      pendingActionAfterAuth = () => syncNowToGoogleDrive(false, false);
+      googleTokenClient.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
     }
 
     async function getOrCreateDriveFolder(folderName, parentId = null) {
       let query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
       if (parentId) query += ` and '${parentId}' in parents`;
 
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)`, {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=drive&q=${encodeURIComponent(query)}&orderBy=createdTime asc&fields=files(id,name)`, {
         headers: { Authorization: `Bearer ${googleAccessToken}` }
       });
+      if (res.status === 401) {
+        googleAccessToken = null;
+        googleTokenExpiresAt = 0;
+        throw new Error('TOKEN_EXPIRED');
+      }
       if (!res.ok) throw new Error(`Error buscando carpeta ${folderName}`);
       const data = await res.json();
       if (data.files && data.files.length > 0) return data.files[0].id;
@@ -1311,12 +1400,22 @@
     }
 
     async function fetchRemoteJsonFromDrive(geminiFolderId) {
-      const query = `name='respaldo_completo_it_ot.json' and '${geminiFolderId}' in parents and trashed=false`;
-      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,modifiedTime)`, {
+      let query = `name='respaldo_completo_it_ot.json' and '${geminiFolderId}' in parents and trashed=false`;
+      let searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=drive&q=${encodeURIComponent(query)}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`, {
         headers: { Authorization: `Bearer ${googleAccessToken}` }
       });
       if (!searchRes.ok) return null;
-      const data = await searchRes.json();
+      let data = await searchRes.json();
+
+      if (!data.files || data.files.length === 0) {
+        const globalQuery = `name='respaldo_completo_it_ot.json' and trashed=false`;
+        searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=drive&q=${encodeURIComponent(globalQuery)}&orderBy=modifiedTime desc&fields=files(id,modifiedTime)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!searchRes.ok) return null;
+        data = await searchRes.json();
+      }
+
       if (!data.files || data.files.length === 0) return null;
 
       const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[0].id}?alt=media`, {
@@ -1328,7 +1427,7 @@
 
     async function upsertDriveFile(fileName, contentString, mimeType, folderId) {
       const query = `name='${fileName}' and '${folderId}' in parents and trashed=false`;
-      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id)`, {
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=drive&q=${encodeURIComponent(query)}&orderBy=modifiedTime desc&fields=files(id)`, {
         headers: { Authorization: `Bearer ${googleAccessToken}` }
       });
       const searchData = await searchRes.json();
@@ -1393,15 +1492,21 @@
       return photoObj;
     }
 
-    async function syncNowToGoogleDrive(isSilent = false) {
+    async function syncNowToGoogleDrive(isSilent = false, allowInteractiveAuth = true) {
       if (!navigator.onLine) {
         if (!isSilent) showToast('Sin conexión: cambios guardados en cola offline', 'amber');
         return;
       }
-      if (!googleAccessToken) {
+
+      if (!hasValidGoogleToken()) {
+        if (appSettings.clientId && allowInteractiveAuth) {
+          showToast('Renovando sesión de Google Drive...', 'amber');
+          const started = requestGoogleTokenSilentOrPrompt(true, () => syncNowToGoogleDrive(isSilent, false));
+          if (started) return;
+        }
         if (!isSilent) {
           openDriveModal();
-          showToast('Conecta OAuth2 o usa Modo Híbrido Manual', 'amber');
+          showToast('Conecta tu Client ID de Google Drive para sincronizar', 'amber');
         }
         return;
       }
@@ -1428,6 +1533,7 @@
         const csvActivos = generateAssetsCSV();
         const jsonCompleto = JSON.stringify({
           exportedAt: new Date().toISOString(),
+          syncedByDevice: getDeviceTag(),
           tasks,
           assets,
           logs,
@@ -1450,12 +1556,21 @@
         if (!isSilent) showToast(`Sincronizado (${getActiveTasks().length} pendientes activos)`, 'emerald');
       } catch (err) {
         console.error(err);
+        updateSyncUI();
+        if (err && err.message === 'TOKEN_EXPIRED' && allowInteractiveAuth) {
+          requestGoogleTokenSilentOrPrompt(true, () => syncNowToGoogleDrive(isSilent, false));
+          return;
+        }
         if (!isSilent) showToast('Error sincronizando con Google Drive', 'rose');
       }
     }
 
     async function pullFromGoogleDrive() {
-      if (!googleAccessToken) {
+      if (!hasValidGoogleToken()) {
+        if (appSettings.clientId) {
+          requestGoogleTokenSilentOrPrompt(true, () => pullFromGoogleDrive());
+          return;
+        }
         showToast('Conecta primero con Google Drive OAuth2', 'amber');
         return;
       }
@@ -1467,7 +1582,6 @@
           return;
         }
         await applyMergedPayload(parsed);
-        appSettings.hasUnsyncedChanges = false;
         appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
         saveSettings();
         showToast(`Datos fusionados (${getActiveTasks().length} pendientes)`, 'emerald');
@@ -1599,6 +1713,7 @@
     function downloadFullJsonBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
+        exportedByDevice: getDeviceTag(),
         tasks,
         assets,
         logs,
@@ -1700,7 +1815,7 @@
         ];
 
         const compressedDataUrl = await compressAndWatermarkImage(file, wmLines, useWatermark);
-        const photoId = `PHO-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const photoId = `PHO-${getDeviceTag()}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
         const photoRecord = {
           id: photoId,
@@ -1716,11 +1831,11 @@
         photos.unshift(photoRecord);
 
         const logRecord = {
-          id: `LOG-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          id: `LOG-${getDeviceTag()}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           taskId,
           timestamp: nowIso,
           eventType: 'EVIDENCIA_FOTO',
-          note: `Evidencia fotográfica (${stage}) adjuntada en sitio.`,
+          note: `Evidencia fotográfica (${stage}) adjuntada en sitio [${getDeviceTag()}].`,
           photoId
         };
         await idbPut('logs', logRecord);
@@ -1750,11 +1865,7 @@
       const checkedBoxes = document.querySelectorAll('#newTaskAssetsList input[type="checkbox"]:checked');
       const selectedAssetIds = Array.from(checkedBoxes).map(cb => cb.value);
 
-      const maxNum = tasks.reduce((max, t) => {
-        const n = parseInt(t.id.replace(/\D/g, ''), 10);
-        return !isNaN(n) && n > max ? n : max;
-      }, 0);
-      const nextId = `TSK-${String(maxNum + 1).padStart(2, '0')}`;
+      const nextId = generateUniqueTaskId();
       const nowIso = new Date().toISOString();
 
       const newTask = {
@@ -1776,11 +1887,11 @@
       };
 
       const logEntry = {
-        id: `LOG-${Date.now()}`,
+        id: `LOG-${getDeviceTag()}-${Date.now()}`,
         taskId: nextId,
         timestamp: nowIso,
         eventType: 'CREACION',
-        note: initialNote || 'Pendiente generado en campo.',
+        note: `${initialNote || 'Pendiente generado en campo.'} [${getDeviceTag()}]`,
         photoId: null
       };
 
@@ -1849,11 +1960,11 @@
       task.updatedAt = nowIso;
 
       const logEntry = {
-        id: `LOG-${Date.now()}`,
+        id: `LOG-${getDeviceTag()}-${Date.now()}`,
         taskId,
         timestamp: nowIso,
         eventType,
-        note,
+        note: `${note} [${getDeviceTag()}]`,
         photoId: null
       };
 
@@ -1877,11 +1988,11 @@
 
       const nowIso = new Date().toISOString();
       const logEntry = {
-        id: `LOG-${Date.now()}`,
+        id: `LOG-${getDeviceTag()}-${Date.now()}`,
         taskId,
         timestamp: nowIso,
         eventType: 'NOTA_TECNICA',
-        note: text,
+        note: `${text} [${getDeviceTag()}]`,
         photoId: null
       };
 
@@ -2020,17 +2131,12 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
     async function generateBatchTasksFromSelectedAssets() {
       if (selectedAssetsForBatch.size === 0) return;
       const nowIso = new Date().toISOString();
-      let maxNum = tasks.reduce((max, t) => {
-        const n = parseInt(t.id.replace(/\D/g, ''), 10);
-        return !isNaN(n) && n > max ? n : max;
-      }, 0);
 
       let createdCount = 0;
       for (const assetId of selectedAssetsForBatch) {
         const asset = assets.find(a => a.id === assetId);
         if (!asset) continue;
-        maxNum++;
-        const nextId = `TSK-${String(maxNum).padStart(2, '0')}`;
+        const nextId = generateUniqueTaskId();
         const newTask = {
           id: nextId,
           title: `Inspección / Mantenimiento en ${asset.noEconomico} (${asset.system} - ${asset.tipoEquipo})`,
@@ -2049,11 +2155,11 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
           deletedAt: null
         };
         const logEntry = {
-          id: `LOG-${Date.now()}-${createdCount}`,
+          id: `LOG-${getDeviceTag()}-${Date.now()}-${createdCount}`,
           taskId: nextId,
           timestamp: nowIso,
           eventType: 'CREACION_LOTE',
-          note: `Generado en lote desde Catálogo Maestro (${asset.zona}).`,
+          note: `Generado en lote desde Catálogo Maestro (${asset.zona}) [${getDeviceTag()}].`,
           photoId: null
         };
         await idbPut('tasks', newTask);
@@ -2663,11 +2769,25 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
 
     window.addEventListener('online', () => {
       updateSyncUI();
-      if (appSettings.autoSync && googleAccessToken && syncQueue.length > 0) {
-        syncNowToGoogleDrive(true);
+      if (appSettings.clientId && (appSettings.autoSync || syncQueue.length > 0)) {
+        if (hasValidGoogleToken()) {
+          syncNowToGoogleDrive(true, false);
+        } else {
+          requestGoogleTokenSilentOrPrompt(false, () => syncNowToGoogleDrive(true, false));
+        }
       }
     });
     window.addEventListener('offline', updateSyncUI);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && appSettings.clientId && appSettings.autoSync) {
+        if (hasValidGoogleToken()) {
+          syncNowToGoogleDrive(true, false);
+        } else {
+          requestGoogleTokenSilentOrPrompt(false, () => syncNowToGoogleDrive(true, false));
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', async () => {
       loadSettingsFromLocalStorage();
@@ -2696,6 +2816,12 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
 
         logs.sort((a, b) => parseTimeMs(b.timestamp) - parseTimeMs(a.timestamp));
         renderAll();
+
+        if (appSettings.clientId && navigator.onLine) {
+          setTimeout(() => {
+            requestGoogleTokenSilentOrPrompt(false, () => syncNowToGoogleDrive(true, false));
+          }, 900);
+        }
       } catch (err) {
         console.error('Error iniciando IndexedDB:', err);
         showToast('Error iniciando base de datos local', 'rose');
