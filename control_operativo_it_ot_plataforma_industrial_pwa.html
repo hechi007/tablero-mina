@@ -33,7 +33,6 @@
     }
   </script>
   <style>
-    /* Modo Alto Contraste Bajo Luz Solar Directa */
     body.sunlight-mode {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
@@ -74,7 +73,6 @@
       color: #090d16 !important;
     }
 
-    /* Scrollbars y utilidades táctiles */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -101,7 +99,6 @@
   <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Identidad y Estado de Red/PWA -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
@@ -120,11 +117,10 @@
                   Cola: 0
                 </span>
               </div>
-              <p class="text-xs text-slate-400 hidden sm:block">Monitoreo de Sistemas / Gemini · SLA, MTTR, Evidencia Fotográfica y Catálogo de Flota</p>
+              <p class="text-xs text-slate-400 hidden sm:block">Monitoreo de Sistemas / Gemini · Sync Merge Multi-Dispositivo · SLA & MTTR</p>
             </div>
           </div>
 
-          <!-- Toggle Modo Luz Solar Directa (visible en móvil/tablet) -->
           <button onclick="toggleSunlightMode()" id="sunlightBtnMobile" class="lg:hidden p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 hover:bg-slate-700 cursor-pointer" title="Alternar Alto Contraste Solar">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -132,7 +128,6 @@
           </button>
         </div>
 
-        <!-- Acciones Principales -->
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openNewTaskModal()" class="btn-primary-contrast inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/15 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -167,10 +162,9 @@
     </div>
   </header>
 
-  <!-- Contenedor Principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
 
-    <!-- Barra de Estado de Sincronización Google Drive (Monitoreo de Sistemas / Gemini) -->
+    <!-- Barra de Estado de Sincronización Google Drive -->
     <section class="surface-card bg-slate-900/95 border border-slate-800 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div id="driveBarIcon" class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
@@ -187,7 +181,7 @@
             </span>
           </div>
           <p id="driveSyncSubtext" class="text-[11px] text-slate-400 mt-0.5">
-            IndexedDB Offline-First activo · Último respaldo Drive: Sin sincronizar
+            IndexedDB Offline-First + Fusión por ID/Timestamp · Último respaldo Drive: Sin sincronizar
           </p>
         </div>
       </div>
@@ -209,9 +203,8 @@
       </div>
     </section>
 
-    <!-- Panel Ejecutivo de KPIs de Confiabilidad (SLA / MTTR / Backlog) -->
+    <!-- Panel Ejecutivo de KPIs -->
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <!-- KPI 1: Backlog Activo -->
       <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Backlog Activo</span>
@@ -224,7 +217,6 @@
         <div class="mt-2 text-[11px] text-slate-400" id="kpiCompletionRatio">0/8 cerrados</div>
       </div>
 
-      <!-- KPI 2: Cumplimiento SLA -->
       <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Cumplimiento SLA</span>
@@ -239,7 +231,6 @@
         </div>
       </div>
 
-      <!-- KPI 3: Tiempo Promedio Respuesta (TR) -->
       <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Tiempo Respuesta</span>
@@ -251,7 +242,6 @@
         <div class="mt-2 text-[11px] text-slate-400">Creación → Atención sitio</div>
       </div>
 
-      <!-- KPI 4: MTTR Neto vs Bruto -->
       <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">MTTR (Solución)</span>
@@ -264,7 +254,6 @@
         <div class="mt-2 text-[11px] text-slate-400">Excluye pausas proveedor</div>
       </div>
 
-      <!-- KPI 5: Flota / Equipos Vinculados -->
       <div class="col-span-2 lg:col-span-1 surface-card bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Activos / Evidencias</span>
@@ -278,7 +267,7 @@
       </div>
     </section>
 
-    <!-- Navegación Principal de Vistas (4 Módulos) -->
+    <!-- Navegación Principal -->
     <nav class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <button onclick="switchMainTab('list')" id="tabBtn-list" class="px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-amber-500 text-slate-950 btn-primary-contrast inline-flex items-center gap-2">
@@ -310,7 +299,6 @@
         </button>
       </div>
 
-      <!-- Barra de Filtros Rápidos para Operación (Lista/Kanban) -->
       <div id="taskFilterBar" class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
         <div class="relative flex-1 sm:w-56">
           <input id="globalSearchInput" type="text" oninput="renderWorkspace()" placeholder="Buscar No. Económico, torre, falla..." class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none" />
@@ -350,20 +338,16 @@
       </div>
     </nav>
 
-    <!-- Espacio de Trabajo Dinámico -->
     <section id="workspaceContainer" class="min-h-[460px]"></section>
-
   </main>
 
-  <!-- Toast de Notificaciones -->
+  <!-- Toast -->
   <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
     <span id="toastDot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
     <span id="toastMessage">Listo</span>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: Nuevo Pendiente Operativo                                    -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 1: Nuevo Pendiente -->
   <div id="newTaskModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -412,15 +396,12 @@
           </div>
         </div>
 
-        <!-- Selector Múltiple de Números Económicos -->
         <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold uppercase tracking-wider text-amber-400">Vincular Números Económicos / Activos</label>
             <input id="newAssetSearch" type="text" oninput="renderNewTaskAssetSelector()" placeholder="Filtrar No. Económico..." class="px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none w-44" />
           </div>
-          <div id="newTaskAssetsList" class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-            <!-- Checkboxes dinámicos -->
-          </div>
+          <div id="newTaskAssetsList" class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1"></div>
         </div>
 
         <div>
@@ -436,12 +417,9 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: Detalle, Cronología SLA/MTTR, Cámara y Bitácora              -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 2: Detalle, Cronología SLA/MTTR, Cámara y Bitácora -->
   <div id="taskDetailModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden max-h-[95vh] flex flex-col">
-      <!-- Header -->
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
         <div class="flex flex-wrap items-center gap-2">
           <span id="detailTaskIdBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-xs font-extrabold">TSK-01</span>
@@ -450,22 +428,17 @@
         <button onclick="closeModal('taskDetailModal')" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
 
-      <!-- Cuerpo -->
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
         <input type="hidden" id="detailTaskId" />
 
-        <!-- Botonera Táctil de Transición Cronológica (Sellos Inalterables) -->
         <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Flujo Cronológico de Atención (Sellos de Tiempo)</span>
             <span id="detailCurrentStateText" class="text-xs font-mono font-bold text-white">Estado: Pendiente</span>
           </div>
 
-          <div id="workflowActionButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <!-- Se renderizan dinámicamente los botones según estado actual -->
-          </div>
+          <div id="workflowActionButtons" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
 
-          <!-- Línea de Tiempo de Sellos Inalterables -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono">
             <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
               <div class="text-slate-400">1. Creación</div>
@@ -486,7 +459,6 @@
           </div>
         </div>
 
-        <!-- Edición de Metadatos y Equipos Vinculados -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 space-y-3">
             <div>
@@ -524,7 +496,6 @@
               </div>
             </div>
 
-            <!-- Control de Avance Porcentual -->
             <div class="surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3">
               <div class="flex justify-between text-xs mb-1">
                 <span class="font-bold text-slate-300">Porcentaje de Avance Técnico</span>
@@ -534,19 +505,15 @@
             </div>
           </div>
 
-          <!-- Equipos Vinculados (No. Económicos) -->
           <div class="lg:col-span-5 surface-sub bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Equipos Vinculados</span>
               <input id="detailAssetFilter" type="text" oninput="renderDetailAssetCheckboxes()" placeholder="Buscar No. Eco..." class="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-[11px] text-white w-32 focus:outline-none" />
             </div>
-            <div id="detailAssetsContainer" class="max-h-36 overflow-y-auto space-y-1 pr-1">
-              <!-- Lista de checkboxes de activos -->
-            </div>
+            <div id="detailAssetsContainer" class="max-h-36 overflow-y-auto space-y-1 pr-1"></div>
           </div>
         </div>
 
-        <!-- Captura de Evidencia Fotográfica + Nueva Nota de Bitácora -->
         <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Registrar Avance y Evidencia Fotográfica en Sitio</span>
@@ -566,7 +533,6 @@
             </div>
 
             <div class="sm:col-span-9 flex flex-wrap items-center gap-2">
-              <!-- Botón Cámara Directa Tablet/Teléfono -->
               <label class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition cursor-pointer btn-primary-contrast">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -576,7 +542,6 @@
                 <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
               </label>
 
-              <!-- Botón Subir desde Galería -->
               <label class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -587,7 +552,6 @@
             </div>
           </div>
 
-          <!-- Nota rápida + Botón agregar -->
           <div class="flex gap-2">
             <input id="newLogNoteInput" type="text" placeholder="Escribe hallazgo técnico, prueba de latencia, voltaje, acción realizada..." class="flex-1 px-3.5 py-2.5 bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl text-sm text-white focus:outline-none" />
             <button type="button" onclick="appendManualLogToTask()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer shrink-0">
@@ -595,25 +559,18 @@
             </button>
           </div>
 
-          <!-- Galería de Evidencias Fotográficas de esta Tarea -->
-          <div id="detailPhotosGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-            <!-- Miniaturas dinámicas -->
-          </div>
+          <div id="detailPhotosGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
         </div>
 
-        <!-- Historial Cronológico Inalterable -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Historial Cronológico de Auditoría</h3>
             <span id="detailLogsCounter" class="text-xs font-mono text-slate-400">0 eventos</span>
           </div>
-          <div id="detailLogsTimeline" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-            <!-- Eventos cronológicos -->
-          </div>
+          <div id="detailLogsTimeline" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="px-5 py-3.5 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div id="deleteTaskZone">
           <button type="button" onclick="confirmDeleteStepOne()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold cursor-pointer">
@@ -628,9 +585,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: Lightbox Visor de Evidencia Fotográfica                      -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 3: Lightbox -->
   <div id="photoLightboxModal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeModal('photoLightboxModal')">
     <div class="max-w-4xl w-full space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between text-white">
@@ -641,9 +596,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: Carga Masiva de Equipos / Números Económicos                 -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 4: Carga Masiva Activos -->
   <div id="bulkAssetsModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -675,9 +628,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 5: Configuración SLA por Criticidad                             -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 5: Configuración SLA -->
   <div id="slaConfigModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -695,28 +646,25 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: Sincronización Google Drive API v3 (Monitoreo de Sistemas / Gemini) -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 6: Sincronización Google Drive -->
   <div id="driveSyncModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold text-white">Google Drive API v3 · Monitoreo de Sistemas / Gemini</h2>
-          <p class="text-xs text-slate-400">Sincroniza tablas relacionales CSV, JSON maestro y evidencias fotográficas</p>
+          <p class="text-xs text-slate-400">Fusión bidireccional por ID y marca de tiempo entre dispositivos</p>
         </div>
         <button onclick="closeModal('driveSyncModal')" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5 flex-1">
-        <!-- Conexión OAuth2 Google Identity Services -->
         <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">1. Conexión Directa Google Drive API v3</span>
             <span id="oauthStatusPill" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">Desconectado</span>
           </div>
           <p class="text-xs text-slate-400">
-            Al conectar, la app busca o crea automáticamente la ruta <code class="text-emerald-400 font-mono">Monitoreo de Sistemas / Gemini / Evidencias</code> y actualiza los archivos maestros.
+            Al sincronizar, primero descarga y fusiona el estado remoto de <code class="text-emerald-400 font-mono">respaldo_completo_it_ot.json</code> con tu base local antes de subir el consolidado.
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="oauthClientIdInput" type="text" placeholder="Pega tu Google Cloud OAuth Client ID (.apps.googleusercontent.com)" class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-xs text-white focus:outline-none" />
@@ -727,10 +675,10 @@
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button onclick="syncNowToGoogleDrive()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
-              Subir Todo a Drive Ahora
+              Fusionar y Subir a Drive
             </button>
             <button onclick="pullFromGoogleDrive()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">
-              Restaurar desde Drive
+              Fusionar desde Drive
             </button>
             <label class="inline-flex items-center gap-2 text-xs text-slate-300 ml-auto cursor-pointer">
               <input id="autoSyncDriveCheckbox" type="checkbox" onchange="toggleAutoSyncDrive(this.checked)" class="accent-emerald-500 w-4 h-4" />
@@ -739,11 +687,10 @@
           </div>
         </div>
 
-        <!-- Modo Híbrido Manual (Sin OAuth / Offline / File://) -->
         <div class="surface-sub bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 block">2. Modo Híbrido Manual (CSVs Power BI y Respaldo JSON)</span>
           <p class="text-xs text-slate-400">
-            Descarga las tablas relacionales (<code class="text-slate-200 font-mono">pendientes_maestro.csv</code>, <code class="text-slate-200 font-mono">bitacora_seguimiento.csv</code>, <code class="text-slate-200 font-mono">catalogo_activos_it_ot.csv</code>) o restaura desde <code class="text-slate-200 font-mono">respaldo_completo_it_ot.json</code>.
+            Importar un JSON fusiona por <code class="text-slate-200 font-mono">id</code> y <code class="text-slate-200 font-mono">updatedAt</code> sin borrar registros nuevos de otros dispositivos.
           </p>
           <div class="flex flex-wrap gap-2">
             <button onclick="exportPowerBIPackage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold cursor-pointer">
@@ -753,7 +700,7 @@
               Descargar Respaldo JSON
             </button>
             <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold cursor-pointer">
-              Importar Respaldo JSON
+              Fusionar Respaldo JSON
               <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFullJson(event)" />
             </label>
           </div>
@@ -768,16 +715,13 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURACIÓN GLOBAL Y INDEXEDDB OFFLINE-FIRST (MinaITOT_DB)
-    // =========================================================================
     const DB_NAME = 'MinaITOT_DB';
     const DB_VERSION = 1;
     const SETTINGS_KEY = 'mina_itot_pwa_settings_v2';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
     let db = null;
-    let activeTab = 'list'; // 'list' | 'kanban' | 'assets' | 'analytics'
+    let activeTab = 'list';
     let tasks = [];
     let assets = [];
     let logs = [];
@@ -805,7 +749,6 @@
     let googleTokenClient = null;
     let autoSyncTimer = null;
 
-    // Inicializar IndexedDB con todos los object stores requeridos
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -846,16 +789,6 @@
       });
     }
 
-    function idbDelete(storeName, key) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const req = store.delete(key);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
     function idbClear(storeName) {
       return new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, 'readwrite');
@@ -866,7 +799,6 @@
       });
     }
 
-    // Registrar Service Worker dinámico (Blob) para capacidades PWA offline-first
     function registerInlineServiceWorker() {
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         const swCode = `
@@ -883,21 +815,19 @@
       }
     }
 
-    // =========================================================================
-    // 2. DATOS INICIALES (8 PENDIENTES REALES + CATÁLOGO DE FLOTA MINERA)
-    // =========================================================================
     function getSeedAssets() {
+      const ts = '2026-12-10T08:00:00.000Z';
       return [
-        { id: 'CAM-701', noEconomico: 'CAM-701', system: 'Guardvant', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo' },
-        { id: 'CAM-704', noEconomico: 'CAM-704', system: 'Hexagon', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo' },
-        { id: 'EL-112', noEconomico: 'EL-112', system: 'Guardvant', tipoEquipo: 'Camioneta Supervisión', zona: 'Rampa Central', estadoBase: 'En Revisión' },
-        { id: 'RBT-PRI', noEconomico: 'RBT-PRI', system: 'Rajant', tipoEquipo: 'Robot Principal Monitoreo', zona: 'Cresta Sur', estadoBase: 'Operativo' },
-        { id: 'RBT-607', noEconomico: 'RBT-607', system: 'Avigilon', tipoEquipo: 'Robot Geotécnico 607', zona: 'Banco 607', estadoBase: 'Operativo' },
-        { id: 'TRR-01', noEconomico: 'TRR-01', system: 'Torres', tipoEquipo: 'Torre Telecomunicaciones Principal', zona: 'Cerro Vigía', estadoBase: 'Operativo' },
-        { id: 'TRR-02', noEconomico: 'TRR-02', system: 'Torres', tipoEquipo: 'Torre Repetidora Mesh', zona: 'Tajo Poniente', estadoBase: 'Operativo' },
-        { id: 'SRV-CAS', noEconomico: 'SRV-CAS', system: 'Avigilon', tipoEquipo: 'Servidor NVR Caseta', zona: 'Caseta Acceso', estadoBase: 'Pendiente Conexión' },
-        { id: 'STL-SIN', noEconomico: 'STL-SIN', system: 'Starlink', tipoEquipo: 'Antena Starlink Empresarial', zona: 'Sindicato', estadoBase: 'Pendiente Cambio' },
-        { id: 'SSR-01', noEconomico: 'SSR-01', system: 'Georadar', tipoEquipo: 'Radar Estabilidad Taludes SSR', zona: 'Pared Este', estadoBase: 'Operativo' }
+        { id: 'CAM-701', noEconomico: 'CAM-701', system: 'Guardvant', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'CAM-704', noEconomico: 'CAM-704', system: 'Hexagon', tipoEquipo: 'Camión Acarreo 793F', zona: 'Tajo Norte', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'EL-112', noEconomico: 'EL-112', system: 'Guardvant', tipoEquipo: 'Camioneta Supervisión', zona: 'Rampa Central', estadoBase: 'En Revisión', updatedAt: ts },
+        { id: 'RBT-PRI', noEconomico: 'RBT-PRI', system: 'Rajant', tipoEquipo: 'Robot Principal Monitoreo', zona: 'Cresta Sur', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'RBT-607', noEconomico: 'RBT-607', system: 'Avigilon', tipoEquipo: 'Robot Geotécnico 607', zona: 'Banco 607', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'TRR-01', noEconomico: 'TRR-01', system: 'Torres', tipoEquipo: 'Torre Telecomunicaciones Principal', zona: 'Cerro Vigía', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'TRR-02', noEconomico: 'TRR-02', system: 'Torres', tipoEquipo: 'Torre Repetidora Mesh', zona: 'Tajo Poniente', estadoBase: 'Operativo', updatedAt: ts },
+        { id: 'SRV-CAS', noEconomico: 'SRV-CAS', system: 'Avigilon', tipoEquipo: 'Servidor NVR Caseta', zona: 'Caseta Acceso', estadoBase: 'Pendiente Conexión', updatedAt: ts },
+        { id: 'STL-SIN', noEconomico: 'STL-SIN', system: 'Starlink', tipoEquipo: 'Antena Starlink Empresarial', zona: 'Sindicato', estadoBase: 'Pendiente Cambio', updatedAt: ts },
+        { id: 'SSR-01', noEconomico: 'SSR-01', system: 'Georadar', tipoEquipo: 'Radar Estabilidad Taludes SSR', zona: 'Pared Este', estadoBase: 'Operativo', updatedAt: ts }
       ];
     }
 
@@ -914,10 +844,12 @@
           owner: 'Sistemas / Redes',
           assetIds: ['STL-SIN'],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-02',
@@ -929,10 +861,12 @@
           owner: 'Sistemas / CCTV',
           assetIds: ['SRV-CAS'],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-03',
@@ -944,10 +878,12 @@
           owner: 'Soporte Sistemas',
           assetIds: [],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-04',
@@ -959,10 +895,12 @@
           owner: 'Redes OT / Campo',
           assetIds: ['RBT-PRI'],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-05',
@@ -974,10 +912,12 @@
           owner: 'Seguridad / CCTV',
           assetIds: ['RBT-607'],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-06',
@@ -989,10 +929,12 @@
           owner: 'Gilberto Ramírez / Omar',
           assetIds: ['TRR-01', 'TRR-02'],
           createdAt: baseIso,
+          updatedAt: '2026-12-10T09:30:00.000Z',
           firstResponseAt: '2026-12-10T09:15:00.000Z',
           pausedAt: '2026-12-10T09:30:00.000Z',
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-07',
@@ -1004,10 +946,12 @@
           owner: 'Análisis IT/OT',
           assetIds: ['TRR-01', 'TRR-02'],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         },
         {
           id: 'TSK-08',
@@ -1019,10 +963,12 @@
           owner: 'Soporte Sitio',
           assetIds: [],
           createdAt: baseIso,
+          updatedAt: baseIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         }
       ];
 
@@ -1040,9 +986,107 @@
       return { seedTasks, seedLogs };
     }
 
-    // =========================================================================
-    // 3. CÁLCULOS DE TIEMPOS, SLA Y MTTR
-    // =========================================================================
+    function getActiveTasks() {
+      return tasks.filter(t => !t.deletedAt);
+    }
+
+    function getActiveAssets() {
+      return assets.filter(a => !a.deletedAt);
+    }
+
+    function parseTimeMs(val) {
+      if (!val) return 0;
+      const ms = new Date(val).getTime();
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    function mergeMutableByUpdatedAt(localArr = [], remoteArr = []) {
+      const map = new Map();
+
+      const ingest = (item) => {
+        if (!item || !item.id) return;
+        const prev = map.get(item.id);
+        if (!prev) {
+          map.set(item.id, { ...item });
+          return;
+        }
+        const prevTs = Math.max(parseTimeMs(prev.updatedAt), parseTimeMs(prev.deletedAt), parseTimeMs(prev.createdAt));
+        const nextTs = Math.max(parseTimeMs(item.updatedAt), parseTimeMs(item.deletedAt), parseTimeMs(item.createdAt));
+
+        if (nextTs > prevTs) {
+          map.set(item.id, { ...prev, ...item });
+        } else if (nextTs === prevTs) {
+          if (item.deletedAt && !prev.deletedAt) {
+            map.set(item.id, { ...prev, ...item });
+          } else if ((Number(item.progress) || 0) > (Number(prev.progress) || 0)) {
+            map.set(item.id, { ...prev, ...item });
+          }
+        }
+      };
+
+      remoteArr.forEach(ingest);
+      localArr.forEach(ingest);
+      return Array.from(map.values());
+    }
+
+    function mergeAppendOnlyById(localArr = [], remoteArr = [], preserveDataUrl = true) {
+      const map = new Map();
+
+      remoteArr.forEach(item => {
+        if (item && item.id) map.set(item.id, { ...item });
+      });
+
+      localArr.forEach(item => {
+        if (!item || !item.id) return;
+        const existing = map.get(item.id);
+        if (!existing) {
+          map.set(item.id, { ...item });
+        } else {
+          map.set(item.id, {
+            ...existing,
+            ...item,
+            dataUrl: preserveDataUrl ? (item.dataUrl || existing.dataUrl) : (existing.dataUrl || item.dataUrl),
+            driveFileId: item.driveFileId || existing.driveFileId || null,
+            driveUrl: item.driveUrl || existing.driveUrl || null
+          });
+        }
+      });
+
+      return Array.from(map.values());
+    }
+
+    async function persistMergedStateToIDB() {
+      await idbClear('tasks');
+      for (const t of tasks) await idbPut('tasks', t);
+
+      await idbClear('assets');
+      for (const a of assets) await idbPut('assets', a);
+
+      await idbClear('logs');
+      for (const l of logs) await idbPut('logs', l);
+
+      await idbClear('photos');
+      for (const p of photos) await idbPut('photos', p);
+
+      logs.sort((a, b) => parseTimeMs(b.timestamp) - parseTimeMs(a.timestamp));
+    }
+
+    async function applyMergedPayload(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+
+      tasks = mergeMutableByUpdatedAt(tasks, Array.isArray(remoteData.tasks) ? remoteData.tasks : []);
+      assets = mergeMutableByUpdatedAt(assets, Array.isArray(remoteData.assets) ? remoteData.assets : []);
+      logs = mergeAppendOnlyById(logs, Array.isArray(remoteData.logs) ? remoteData.logs : [], true);
+
+      const remotePhotos = Array.isArray(remoteData.photos)
+        ? remoteData.photos
+        : (Array.isArray(remoteData.photosMeta) ? remoteData.photosMeta : []);
+      photos = mergeAppendOnlyById(photos, remotePhotos, true);
+
+      await persistMergedStateToIDB();
+      renderAll();
+    }
+
     function formatLocalTimestamp(isoStr) {
       if (!isoStr) return '--';
       const d = new Date(isoStr);
@@ -1073,25 +1117,19 @@
       const resolved = task.resolvedAt ? new Date(task.resolvedAt) : null;
       const endRef = resolved || now;
 
-      // Tiempo de Respuesta (minutos)
       const responseMinutes = firstResp
         ? Math.max(0, (firstResp - created) / 60000)
         : Math.max(0, (now - created) / 60000);
 
-      // Tiempo Total Bruto (minutos)
       const grossMinutes = Math.max(0, (endRef - created) / 60000);
 
-      // Tiempo Pausado Total (acumulado + pausa activa si aplica)
       let currentPauseExtra = 0;
       if (task.status === 'Pausado / Terceros' && task.pausedAt) {
         currentPauseExtra = Math.max(0, (endRef - new Date(task.pausedAt)) / 60000);
       }
       const totalPausedMinutes = (Number(task.pausedMinutes) || 0) + currentPauseExtra;
-
-      // Tiempo Activo Neto / MTTR (minutos)
       const netMinutes = Math.max(0, grossMinutes - totalPausedMinutes);
 
-      // Evaluación de SLA
       const target = appSettings.slaTargets[task.criticality] || { responseMin: 120, resolutionHours: 24 };
       const targetResMinutes = target.resolutionHours * 60;
       const isResponseBreached = responseMinutes > target.responseMin;
@@ -1110,9 +1148,6 @@
       };
     }
 
-    // =========================================================================
-    // 4. PERSISTENCIA Y SINCRONIZACIÓN GOOGLE DRIVE API V3
-    // =========================================================================
     function loadSettingsFromLocalStorage() {
       try {
         const raw = localStorage.getItem(SETTINGS_KEY);
@@ -1197,7 +1232,7 @@
         if (dot) dot.classList.add('hidden');
       }
 
-      sub.textContent = `IndexedDB Offline-First activo · Último respaldo Drive: ${appSettings.lastDriveSync || 'Sin sincronizar'}`;
+      sub.textContent = `IndexedDB Offline-First + Fusión por ID/Timestamp · Último respaldo Drive: ${appSettings.lastDriveSync || 'Sin sincronizar'}`;
     }
 
     function connectGoogleDrive() {
@@ -1237,7 +1272,6 @@
       googleTokenClient.requestAccessToken({ prompt: 'consent' });
     }
 
-    // Buscar o crear carpeta en Google Drive API v3
     async function getOrCreateDriveFolder(folderName, parentId = null) {
       let query = `name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
       if (parentId) query += ` and '${parentId}' in parents`;
@@ -1249,7 +1283,6 @@
       const data = await res.json();
       if (data.files && data.files.length > 0) return data.files[0].id;
 
-      // Crear carpeta si no existe
       const metadata = {
         name: folderName,
         mimeType: 'application/vnd.google-apps.folder',
@@ -1268,7 +1301,6 @@
       return created.id;
     }
 
-    // Asegurar jerarquía Monitoreo de Sistemas / Gemini / Evidencias
     async function ensureDriveFolderHierarchy() {
       const rootId = await getOrCreateDriveFolder('Monitoreo de Sistemas', null);
       const geminiId = await getOrCreateDriveFolder('Gemini', rootId);
@@ -1278,7 +1310,22 @@
       return appSettings.folderIds;
     }
 
-    // Subir o sobrescribir archivo de texto/CSV/JSON en carpeta de Drive
+    async function fetchRemoteJsonFromDrive(geminiFolderId) {
+      const query = `name='respaldo_completo_it_ot.json' and '${geminiFolderId}' in parents and trashed=false`;
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      if (!searchRes.ok) return null;
+      const data = await searchRes.json();
+      if (!data.files || data.files.length === 0) return null;
+
+      const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[0].id}?alt=media`, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      if (!fileRes.ok) return null;
+      return await fileRes.json();
+    }
+
     async function upsertDriveFile(fileName, contentString, mimeType, folderId) {
       const query = `name='${fileName}' and '${folderId}' in parents and trashed=false`;
       const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id)`, {
@@ -1293,12 +1340,20 @@
 
       const boundary = '-------mina_itot_boundary_987654321';
       const body =
-        `--${boundary}\r\n` +
-        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-        `${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\n` +
-        `Content-Type: ${mimeType}; charset=UTF-8\r\n\r\n` +
-        `${contentString}\r\n` +
+        `--${boundary}
+` +
+        `Content-Type: application/json; charset=UTF-8
+
+` +
+        `${JSON.stringify(metadata)}
+` +
+        `--${boundary}
+` +
+        `Content-Type: ${mimeType}; charset=UTF-8
+
+` +
+        `${contentString}
+` +
         `--${boundary}--`;
 
       const url = existingId
@@ -1317,9 +1372,8 @@
       return await uploadRes.json();
     }
 
-    // Subir fotografía binaria JPEG a carpeta Evidencias
     async function uploadPhotoBlobToDrive(photoObj, evidenciasFolderId) {
-      if (photoObj.driveFileId) return photoObj;
+      if (photoObj.driveFileId || !photoObj.dataUrl) return photoObj;
       const resDataUrl = await fetch(photoObj.dataUrl);
       const blob = await resDataUrl.blob();
 
@@ -1347,7 +1401,6 @@
       return photoObj;
     }
 
-    // Sincronización integral con Google Drive
     async function syncNowToGoogleDrive(isSilent = false) {
       if (!navigator.onLine) {
         if (!isSilent) showToast('Sin conexión: cambios guardados en cola offline', 'amber');
@@ -1363,18 +1416,21 @@
 
       try {
         const logEl = document.getElementById('driveModalLog');
-        if (logEl) logEl.textContent = 'Verificando carpetas Monitoreo de Sistemas / Gemini...';
+        if (logEl) logEl.textContent = 'Descargando y fusionando cambios con Drive...';
 
         const folders = await ensureDriveFolderHierarchy();
 
-        // 1. Subir fotos pendientes a Monitoreo de Sistemas / Gemini / Evidencias
+        const remoteJson = await fetchRemoteJsonFromDrive(folders.gemini);
+        if (remoteJson) {
+          await applyMergedPayload(remoteJson);
+        }
+
         for (let i = 0; i < photos.length; i++) {
-          if (!photos[i].driveFileId) {
+          if (!photos[i].driveFileId && photos[i].dataUrl) {
             await uploadPhotoBlobToDrive(photos[i], folders.evidencias);
           }
         }
 
-        // 2. Generar y subir CSVs relacionales Power BI + JSON maestro
         const csvTareas = generateMasterTasksCSV();
         const csvBitacora = generateLogsCSV();
         const csvActivos = generateAssetsCSV();
@@ -1396,9 +1452,10 @@
         appSettings.hasUnsyncedChanges = false;
         appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
         saveSettings();
+        renderAll();
 
-        if (logEl) logEl.textContent = `Sincronizado correctamente (${appSettings.lastDriveSync})`;
-        if (!isSilent) showToast('Sincronizado en Monitoreo de Sistemas / Gemini', 'emerald');
+        if (logEl) logEl.textContent = `Fusionado y sincronizado (${appSettings.lastDriveSync})`;
+        if (!isSilent) showToast(`Sincronizado (${getActiveTasks().length} pendientes activos)`, 'emerald');
       } catch (err) {
         console.error(err);
         if (!isSilent) showToast('Error sincronizando con Google Drive', 'rose');
@@ -1412,34 +1469,27 @@
       }
       try {
         const folders = await ensureDriveFolderHierarchy();
-        const query = `name='respaldo_completo_it_ot.json' and '${folders.gemini}' in parents and trashed=false`;
-        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id)`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        const data = await searchRes.json();
-        if (!data.files || data.files.length === 0) {
+        const parsed = await fetchRemoteJsonFromDrive(folders.gemini);
+        if (!parsed) {
           showToast('No existe respaldo previo en Gemini', 'amber');
           return;
         }
-        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${data.files[0].id}?alt=media`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        const parsed = await fileRes.json();
-        await applyRestoredPayload(parsed);
-        showToast('Datos restaurados desde Google Drive', 'emerald');
+        await applyMergedPayload(parsed);
+        appSettings.hasUnsyncedChanges = false;
+        appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
+        saveSettings();
+        showToast(`Datos fusionados (${getActiveTasks().length} pendientes)`, 'emerald');
         closeModal('driveSyncModal');
       } catch (e) {
-        showToast('Error al restaurar desde Drive', 'rose');
+        showToast('Error al fusionar desde Drive', 'rose');
       }
     }
 
-    // =========================================================================
-    // 5. EXPORTACIÓN RELACIONAL POWER BI (3 CSVs + JSON)
-    // =========================================================================
     function csvEscape(val) {
       if (val === null || val === undefined) return '';
       const str = String(val);
-      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      if (str.includes(',') || str.includes('"') || str.includes('
+')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
       return str;
@@ -1456,6 +1506,7 @@
         'Responsable',
         'No_Economicos_Vinculados',
         'Fecha_Creacion_ISO',
+        'Fecha_Actualizacion_ISO',
         'Fecha_Primera_Atencion_ISO',
         'Fecha_Cierre_ISO',
         'Tiempo_Respuesta_Min',
@@ -1466,7 +1517,8 @@
         'Total_Evidencias_Foto'
       ];
 
-      const rows = tasks.map(t => {
+      const activeList = getActiveTasks();
+      const rows = activeList.map(t => {
         const m = computeTaskMetrics(t);
         const taskPhotosCount = photos.filter(p => p.taskId === t.id).length;
         return [
@@ -1479,6 +1531,7 @@
           csvEscape(t.owner),
           csvEscape((t.assetIds || []).join('; ')),
           t.createdAt,
+          t.updatedAt || t.createdAt,
           t.firstResponseAt || '',
           t.resolvedAt || '',
           Math.round(m.responseMinutes),
@@ -1490,7 +1543,8 @@
         ].join(',');
       });
 
-      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      return '﻿' + [headers.join(','), ...rows].join('
+');
     }
 
     function generateLogsCSV() {
@@ -1504,7 +1558,8 @@
         'Enlace_Drive_Evidencia'
       ];
 
-      const rows = logs.map(l => {
+      const activeIds = new Set(getActiveTasks().map(t => t.id));
+      const rows = logs.filter(l => activeIds.has(l.taskId)).map(l => {
         const photo = l.photoId ? photos.find(p => p.id === l.photoId) : null;
         return [
           l.id,
@@ -1517,19 +1572,21 @@
         ].join(',');
       });
 
-      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      return '﻿' + [headers.join(','), ...rows].join('
+');
     }
 
     function generateAssetsCSV() {
       const headers = ['No_Economico', 'Sistema', 'Tipo_Equipo', 'Ubicacion_Zona', 'Estado_Base'];
-      const rows = assets.map(a => [
+      const rows = getActiveAssets().map(a => [
         csvEscape(a.noEconomico),
         csvEscape(a.system),
         csvEscape(a.tipoEquipo),
         csvEscape(a.zona),
         csvEscape(a.estadoBase)
       ].join(','));
-      return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      return '﻿' + [headers.join(','), ...rows].join('
+');
     }
 
     function triggerDownloadBlob(content, filename, type) {
@@ -1573,8 +1630,8 @@
       reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          await applyRestoredPayload(parsed);
-          showToast('Respaldo JSON restaurado en IndexedDB', 'emerald');
+          await applyMergedPayload(parsed);
+          showToast(`Respaldo fusionado (${getActiveTasks().length} pendientes)`, 'emerald');
           closeModal('driveSyncModal');
         } catch (err) {
           showToast('Archivo JSON inválido', 'rose');
@@ -1583,36 +1640,6 @@
       reader.readAsText(file);
     }
 
-    async function applyRestoredPayload(data) {
-      if (Array.isArray(data.tasks)) {
-        await idbClear('tasks');
-        for (const t of data.tasks) await idbPut('tasks', t);
-        tasks = data.tasks;
-      }
-      if (Array.isArray(data.assets)) {
-        await idbClear('assets');
-        for (const a of data.assets) await idbPut('assets', a);
-        assets = data.assets;
-      }
-      if (Array.isArray(data.logs)) {
-        await idbClear('logs');
-        for (const l of data.logs) await idbPut('logs', l);
-        logs = data.logs;
-      }
-      if (Array.isArray(data.photos)) {
-        await idbClear('photos');
-        for (const p of data.photos) await idbPut('photos', p);
-        photos = data.photos;
-      }
-      appSettings.hasUnsyncedChanges = false;
-      appSettings.lastDriveSync = formatLocalTimestamp(new Date().toISOString());
-      saveSettings();
-      renderAll();
-    }
-
-    // =========================================================================
-    // 6. CAPTURA DE CÁMARA, COMPRESIÓN CANVAS Y MARCA DE AGUA INDUSTRIAL
-    // =========================================================================
     function compressAndWatermarkImage(file, watermarkLines, applyWatermark = true) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1667,8 +1694,9 @@
       if (files.length === 0) return;
 
       const taskId = document.getElementById('detailTaskId').value;
-      const task = tasks.find(t => t.id === taskId);
-      if (!task) return;
+      const idx = tasks.findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+      const task = tasks[idx];
 
       const stage = document.getElementById('photoStageSelect').value;
       const useWatermark = document.getElementById('watermarkToggle').checked;
@@ -1709,8 +1737,11 @@
         };
         await idbPut('logs', logRecord);
         logs.unshift(logRecord);
+
+        task.updatedAt = nowIso;
       }
 
+      await idbPut('tasks', task);
       await enqueueSyncAction('PHOTO_ADDED', { taskId });
       renderDetailModalContent(taskId);
       renderAll();
@@ -1718,9 +1749,6 @@
       showToast(`${files.length} fotografía(s) guardada(s)`, 'emerald');
     }
 
-    // =========================================================================
-    // 7. FLUJO DE PENDIENTES Y TRANSICIONES CRONOLÓGICAS INALTERABLES
-    // =========================================================================
     async function handleCreateNewTask(e) {
       e.preventDefault();
       const title = document.getElementById('newTitle').value.trim();
@@ -1751,10 +1779,12 @@
         owner,
         assetIds: selectedAssetIds,
         createdAt: nowIso,
+        updatedAt: nowIso,
         firstResponseAt: null,
         pausedAt: null,
         pausedMinutes: 0,
-        resolvedAt: null
+        resolvedAt: null,
+        deletedAt: null
       };
 
       const logEntry = {
@@ -1828,6 +1858,8 @@
         note = 'Pendiente reabierto para verificación adicional.';
       }
 
+      task.updatedAt = nowIso;
+
       const logEntry = {
         id: `LOG-${Date.now()}`,
         taskId,
@@ -1869,6 +1901,12 @@
       logs.unshift(logEntry);
       input.value = '';
 
+      const idx = tasks.findIndex(t => t.id === taskId);
+      if (idx !== -1) {
+        tasks[idx].updatedAt = nowIso;
+        await idbPut('tasks', tasks[idx]);
+      }
+
       await enqueueSyncAction('LOG_ADDED', { taskId });
       renderDetailModalContent(taskId);
       renderAll();
@@ -1892,6 +1930,7 @@
       tasks[idx].owner = document.getElementById('detailOwner').value.trim();
       tasks[idx].progress = Number(document.getElementById('detailProgressSlider').value);
       tasks[idx].assetIds = Array.from(checkedAssets).map(cb => cb.value);
+      tasks[idx].updatedAt = new Date().toISOString();
 
       await idbPut('tasks', tasks[idx]);
       await enqueueSyncAction('TASK_UPDATED', { taskId });
@@ -1912,17 +1951,19 @@
 
     async function executeDeleteTask() {
       const taskId = document.getElementById('detailTaskId').value;
-      await idbDelete('tasks', taskId);
-      tasks = tasks.filter(t => t.id !== taskId);
+      const idx = tasks.findIndex(t => t.id === taskId);
+      const nowIso = new Date().toISOString();
+      if (idx !== -1) {
+        tasks[idx].deletedAt = nowIso;
+        tasks[idx].updatedAt = nowIso;
+        await idbPut('tasks', tasks[idx]);
+      }
       await enqueueSyncAction('TASK_DELETED', { taskId });
       closeModal('taskDetailModal');
       renderAll();
-      showToast(`Pendiente ${taskId} eliminado`, 'rose');
+      showToast(`Pendiente ${taskId} marcado como eliminado`, 'rose');
     }
 
-    // =========================================================================
-    // 8. CATÁLOGO DE EQUIPOS / NÚMEROS ECONÓMICOS Y CARGA MASIVA
-    // =========================================================================
     function fillSampleBulkAssets() {
       document.getElementById('bulkAssetsTextarea').value =
 `CAM-715, Guardvant, Camión Acarreo 793F, Tajo Norte, Operativo
@@ -1949,12 +1990,13 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         return;
       }
 
-      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      const lines = raw.split(/?
+/).filter(l => l.trim() !== '');
       let count = 0;
+      const nowIso = new Date().toISOString();
 
       for (const line of lines) {
-        // Soporta tabuladores (copiado directo de Excel) o comas
-        const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+        const parts = line.includes('	') ? line.split('	') : line.split(',');
         const noEco = (parts[0] || '').trim().toUpperCase();
         if (!noEco || noEco === 'NO_ECONOMICO') continue;
 
@@ -1964,7 +2006,9 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
           system: (parts[1] || 'Otros').trim(),
           tipoEquipo: (parts[2] || 'Equipo Mina').trim(),
           zona: (parts[3] || 'Sin Zona').trim(),
-          estadoBase: (parts[4] || 'Operativo').trim()
+          estadoBase: (parts[4] || 'Operativo').trim(),
+          updatedAt: nowIso,
+          deletedAt: null
         };
 
         await idbPut('assets', assetObj);
@@ -2010,10 +2054,12 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
           owner: 'Sistemas Campo',
           assetIds: [asset.noEconomico],
           createdAt: nowIso,
+          updatedAt: nowIso,
           firstResponseAt: null,
           pausedAt: null,
           pausedMinutes: 0,
-          resolvedAt: null
+          resolvedAt: null,
+          deletedAt: null
         };
         const logEntry = {
           id: `LOG-${Date.now()}-${createdCount}`,
@@ -2036,9 +2082,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       showToast(`${createdCount} pendientes generados en lote`, 'emerald');
     }
 
-    // =========================================================================
-    // 9. RENDERIZADO DE UI (KPIs, LISTA, KANBAN, CATÁLOGO, ANALÍTICA)
-    // =========================================================================
     function escapeHTML(str) {
       if (!str) return '';
       return String(str)
@@ -2069,26 +2112,25 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
     }
 
     function updateKPIHeader() {
-      const activeTasks = tasks.filter(t => t.status !== 'Resuelto');
-      const resolvedTasks = tasks.filter(t => t.status === 'Resuelto');
+      const visibleTasks = getActiveTasks();
+      const activeTasks = visibleTasks.filter(t => t.status !== 'Resuelto');
+      const resolvedTasks = visibleTasks.filter(t => t.status === 'Resuelto');
       const criticalActive = activeTasks.filter(t => t.criticality === 'Crítico').length;
 
       document.getElementById('kpiBacklogCount').textContent = activeTasks.length;
       document.getElementById('kpiCriticalCount').textContent = `${criticalActive} críticos`;
-      document.getElementById('kpiCompletionRatio').textContent = `${resolvedTasks.length}/${tasks.length} resueltos`;
+      document.getElementById('kpiCompletionRatio').textContent = `${resolvedTasks.length}/${visibleTasks.length} resueltos`;
 
-      // Evaluación SLA global
-      const metricsList = tasks.map(t => computeTaskMetrics(t));
+      const metricsList = visibleTasks.map(t => computeTaskMetrics(t));
       const compliantCount = metricsList.filter(m => m.slaCompliant).length;
-      const breachedCount = tasks.length - compliantCount;
-      const slaPct = tasks.length > 0 ? Math.round((compliantCount / tasks.length) * 100) : 100;
+      const breachedCount = visibleTasks.length - compliantCount;
+      const slaPct = visibleTasks.length > 0 ? Math.round((compliantCount / visibleTasks.length) * 100) : 100;
 
       document.getElementById('kpiSlaPercent').textContent = `${slaPct}%`;
       document.getElementById('kpiSlaBreached').textContent = `${breachedCount} fuera SLA`;
       document.getElementById('kpiSlaBar').style.width = `${slaPct}%`;
 
-      // TR promedio (solo de tareas que ya tienen primera atención)
-      const respondedTasks = tasks.filter(t => t.firstResponseAt);
+      const respondedTasks = visibleTasks.filter(t => t.firstResponseAt);
       if (respondedTasks.length > 0) {
         const avgTr = respondedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).responseMinutes, 0) / respondedTasks.length;
         document.getElementById('kpiAvgTr').textContent = formatDurationMinutes(avgTr);
@@ -2096,7 +2138,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         document.getElementById('kpiAvgTr').textContent = '--';
       }
 
-      // MTTR Neto y Bruto (tareas resueltas o en atención avanzada)
       if (resolvedTasks.length > 0) {
         const avgNet = resolvedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).netMinutes, 0) / resolvedTasks.length;
         const avgGross = resolvedTasks.reduce((acc, t) => acc + computeTaskMetrics(t).grossMinutes, 0) / resolvedTasks.length;
@@ -2107,7 +2148,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         document.getElementById('kpiAvgMttrGross').textContent = 'Sin cierres aún';
       }
 
-      document.getElementById('kpiAssetsCount').textContent = assets.length;
+      document.getElementById('kpiAssetsCount').textContent = getActiveAssets().length;
       document.getElementById('kpiPhotosCount').textContent = `${photos.length} fotos`;
     }
 
@@ -2117,7 +2158,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       const st = document.getElementById('filterStatus').value;
       const crit = document.getElementById('filterCriticality').value;
 
-      return tasks.filter(t => {
+      return getActiveTasks().filter(t => {
         if (sys !== 'ALL' && t.system !== sys) return false;
         if (st !== 'ALL' && t.status !== st) return false;
         if (crit !== 'ALL' && t.criticality !== crit) return false;
@@ -2176,7 +2217,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
           quickActionBtn = `<button onclick="transitionTaskWorkflow('${t.id}', 'START_ATTENTION')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">▶ Iniciar Atención</button>`;
         } else if (t.status === 'En Atención') {
           quickActionBtn = `
-            <button onclick="transitionTaskWorkflow('${t.id}', 'PAUSE_EXTERNAL')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">⏸ Pausar</button>
+            <button onclick="transitionTaskWorkflow('${t.id}', 'PAUSE_EXTERNAL')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">⏸ Pausar</button>
             <button onclick="transitionTaskWorkflow('${t.id}', 'RESOLVE_TASK')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer btn-primary-contrast">✓ Resolver</button>
           `;
         } else if (t.status === 'Pausado / Terceros') {
@@ -2204,7 +2245,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
                   ${escapeHTML(t.title)}
                 </h3>
 
-                <!-- Equipos vinculados + Sellos de tiempo resumidos -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   ${(t.assetIds || []).map(aid => `<span class="font-mono font-bold px-2 py-0.5 rounded bg-slate-950 text-sky-300 border border-slate-800">🚜 ${escapeHTML(aid)}</span>`).join('')}
                   <span class="text-slate-400">Resp: <strong class="text-slate-200">${escapeHTML(t.owner)}</strong></span>
@@ -2221,7 +2261,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
                 ` : ''}
               </div>
 
-              <!-- Controles Táctiles Rápidos -->
               <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-2.5 lg:w-64 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-800">
                 <div class="w-full">
                   <div class="flex justify-between text-xs mb-1">
@@ -2300,6 +2339,9 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
 
     function renderAssetsWorkspace(container) {
       const selectedCount = selectedAssetsForBatch.size;
+      const visibleAssets = getActiveAssets();
+      const visibleTasks = getActiveTasks();
+
       container.innerHTML = `
         <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2333,8 +2375,8 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/80">
-                ${assets.map(a => {
-                  const activeCount = tasks.filter(t => t.status !== 'Resuelto' && (t.assetIds || []).includes(a.noEconomico)).length;
+                ${visibleAssets.map(a => {
+                  const activeCount = visibleTasks.filter(t => t.status !== 'Resuelto' && (t.assetIds || []).includes(a.noEconomico)).length;
                   const isChecked = selectedAssetsForBatch.has(a.id);
                   return `
                     <tr class="hover:bg-slate-800/40">
@@ -2358,16 +2400,15 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
     }
 
     function renderAnalyticsWorkspace(container) {
-      // Distribución por Sistema
+      const visibleTasks = getActiveTasks();
       const systemCounts = {};
-      tasks.forEach(t => {
+      visibleTasks.forEach(t => {
         systemCounts[t.system] = (systemCounts[t.system] || 0) + 1;
       });
       const maxSys = Math.max(1, ...Object.values(systemCounts));
 
-      // Top Reincidencia por No. Económico
       const assetFreq = {};
-      tasks.forEach(t => {
+      visibleTasks.forEach(t => {
         (t.assetIds || []).forEach(aid => {
           assetFreq[aid] = (assetFreq[aid] || 0) + 1;
         });
@@ -2376,7 +2417,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Distribución por Sistema IT/OT -->
           <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <h3 class="text-base font-extrabold text-white">Distribución Operativa por Sistema IT/OT</h3>
             <div class="space-y-3">
@@ -2397,7 +2437,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
             </div>
           </div>
 
-          <!-- Top Reincidencia por Número Económico -->
           <div class="surface-card bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <h3 class="text-base font-extrabold text-white">Top Equipos / No. Económicos con Mayor Atención</h3>
             ${topAssets.length === 0 ? `<p class="text-xs text-slate-400">Aún no hay equipos vinculados a incidencias.</p>` : `
@@ -2421,9 +2460,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       `;
     }
 
-    // =========================================================================
-    // 10. MODALES DE DETALLE, NUEVO PENDIENTE, SLA Y DRIVE
-    // =========================================================================
     function openNewTaskModal() {
       document.getElementById('newTitle').value = '';
       document.getElementById('newOwner').value = '';
@@ -2435,7 +2471,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
 
     function renderNewTaskAssetSelector() {
       const q = document.getElementById('newAssetSearch').value.trim().toLowerCase();
-      const filtered = assets.filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
+      const filtered = getActiveAssets().filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
       document.getElementById('newTaskAssetsList').innerHTML = filtered.map(a => `
         <label class="flex items-center gap-2 text-xs text-slate-200 bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
           <input type="checkbox" value="${escapeHTML(a.noEconomico)}" class="accent-amber-500" />
@@ -2465,7 +2501,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         m.slaCompliant ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
       }`;
 
-      // Sellos de tiempo inalterables
       document.getElementById('stampCreated').textContent = formatLocalTimestamp(task.createdAt);
       document.getElementById('stampFirstResponse').textContent = task.firstResponseAt
         ? `${formatLocalTimestamp(task.firstResponseAt)} (${formatDurationMinutes(m.responseMinutes)})`
@@ -2475,7 +2510,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         ? `${formatLocalTimestamp(task.resolvedAt)} (${formatDurationMinutes(m.netMinutes)})`
         : `Activo: ${formatDurationMinutes(m.netMinutes)}`;
 
-      // Botones de transición cronológica
       const wfBox = document.getElementById('workflowActionButtons');
       if (task.status === 'Pendiente') {
         wfBox.innerHTML = `
@@ -2502,7 +2536,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         `;
       }
 
-      // Campos editables
       document.getElementById('detailTitle').value = task.title;
       document.getElementById('detailSystem').value = task.system;
       document.getElementById('detailCriticality').value = task.criticality;
@@ -2512,7 +2545,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       document.getElementById('detailAssetFilter').value = '';
       renderDetailAssetCheckboxes();
 
-      // Galería de fotos de la tarea
       const taskPhotos = photos.filter(p => p.taskId === task.id);
       document.getElementById('detailPhotosGallery').innerHTML = taskPhotos.map(p => `
         <div onclick="openLightbox('${p.id}')" class="relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-video cursor-pointer">
@@ -2523,7 +2555,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
         </div>
       `).join('');
 
-      // Timeline de auditoría
       const taskLogs = logs.filter(l => l.taskId === task.id);
       document.getElementById('detailLogsCounter').textContent = `${taskLogs.length} eventos`;
       document.getElementById('detailLogsTimeline').innerHTML = taskLogs.map(l => `
@@ -2550,7 +2581,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       const q = document.getElementById('detailAssetFilter').value.trim().toLowerCase();
       const linked = new Set(task.assetIds || []);
 
-      const filtered = assets.filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
+      const filtered = getActiveAssets().filter(a => !q || a.noEconomico.toLowerCase().includes(q) || a.system.toLowerCase().includes(q));
       document.getElementById('detailAssetsContainer').innerHTML = filtered.map(a => `
         <label class="flex items-center justify-between gap-2 text-xs bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
           <div class="flex items-center gap-2">
@@ -2643,9 +2674,6 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
       renderWorkspace();
     }
 
-    // =========================================================================
-    // 11. ARRANQUE DE LA APLICACIÓN PWA
-    // =========================================================================
     window.addEventListener('online', () => {
       updateSyncUI();
       if (appSettings.autoSync && googleAccessToken && syncQueue.length > 0) {
@@ -2679,8 +2707,7 @@ TRR-03, Torres, Torre Repetidora Solar, Zona Polvorín, Operativo`;
           for (const l of logs) await idbPut('logs', l);
         }
 
-        // Ordenar logs más recientes primero
-        logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        logs.sort((a, b) => parseTimeMs(b.timestamp) - parseTimeMs(a.timestamp));
         renderAll();
       } catch (err) {
         console.error('Error iniciando IndexedDB:', err);
